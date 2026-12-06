@@ -9,35 +9,49 @@ find_package(Qhull 8 REQUIRED)
 # --- Source and header lists ---
 
 set(HEADER_LIST
-    "${gdstk_SOURCE_DIR}/include/gdstk/allocator.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/array.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/cell.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/clipper_tools.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/curve.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/flexpath.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/font.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/gdsii.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/gdstk.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/gdswriter.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/label.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/layername.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/library.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/map.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/oasis.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/pathcommon.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/polygon.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/property.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/raithdata.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/rawcell.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/reference.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/repetition.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/robustpath.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/set.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/sort.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/style.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/tagmap.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/utils.hpp"
-    "${gdstk_SOURCE_DIR}/include/gdstk/vec.hpp")
+    "${gdstk_SOURCE_DIR}/src/element/label.hpp"
+    "${gdstk_SOURCE_DIR}/src/element/rawcell.hpp"
+    "${gdstk_SOURCE_DIR}/src/element/reference.hpp"
+    "${gdstk_SOURCE_DIR}/src/element/repetition.hpp"
+    "${gdstk_SOURCE_DIR}/src/gdstk.hpp"
+    "${gdstk_SOURCE_DIR}/src/geometry/clipper_tools.hpp"
+    "${gdstk_SOURCE_DIR}/src/geometry/curve.hpp"
+    "${gdstk_SOURCE_DIR}/src/geometry/font.hpp"
+    "${gdstk_SOURCE_DIR}/src/geometry/polygon.hpp"
+    "${gdstk_SOURCE_DIR}/src/hierarchy/cell.hpp"
+    "${gdstk_SOURCE_DIR}/src/hierarchy/library.hpp"
+    "${gdstk_SOURCE_DIR}/src/io/gdsii.hpp"
+    "${gdstk_SOURCE_DIR}/src/io/gdswriter.hpp"
+    "${gdstk_SOURCE_DIR}/src/io/layername.hpp"
+    "${gdstk_SOURCE_DIR}/src/io/oasis.hpp"
+    "${gdstk_SOURCE_DIR}/src/io/raithdata.hpp"
+    "${gdstk_SOURCE_DIR}/src/io/style.hpp"
+    "${gdstk_SOURCE_DIR}/src/path/flexpath.hpp"
+    "${gdstk_SOURCE_DIR}/src/path/pathcommon.hpp"
+    "${gdstk_SOURCE_DIR}/src/path/robustpath.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/allocator.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/array.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/map.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/property.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/set.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/sort.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/tagmap.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/utils.hpp"
+    "${gdstk_SOURCE_DIR}/src/util/vec.hpp")
+
+# Public headers live next to their implementation files.  The
+# `#include <gdstk/xxx.hpp>` spelling used by the sources, the Python module,
+# the examples and downstream consumers is preserved by a generated, flat
+# include tree of symbolic links.  Installation still copies the headers flat
+# into <prefix>/include/gdstk.
+set(GDSTK_BUILD_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/include")
+file(MAKE_DIRECTORY "${GDSTK_BUILD_INCLUDE_DIR}/gdstk")
+foreach(HEADER ${HEADER_LIST})
+    get_filename_component(HEADER_NAME "${HEADER}" NAME)
+    set(HEADER_LINK "${GDSTK_BUILD_INCLUDE_DIR}/gdstk/${HEADER_NAME}")
+    file(REMOVE "${HEADER_LINK}")
+    file(CREATE_LINK "${HEADER}" "${HEADER_LINK}" SYMBOLIC)
+endforeach()
 
 set(SOURCE_LIST
     element/label.cpp
@@ -87,7 +101,7 @@ endif()
 
 target_include_directories(gdstk
     PUBLIC
-        $<BUILD_INTERFACE:${gdstk_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${GDSTK_BUILD_INCLUDE_DIR}>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
         $<TARGET_PROPERTY:clipper,INTERFACE_INCLUDE_DIRECTORIES>)
@@ -110,8 +124,8 @@ endif()
 # --- IDE source grouping ---
 
 source_group(
-    TREE "${PROJECT_SOURCE_DIR}/include"
-    PREFIX "Header Files"
+    TREE "${PROJECT_SOURCE_DIR}/src"
+    PREFIX "Source Files"
     FILES ${HEADER_LIST})
 
 # --- Install rules ---
