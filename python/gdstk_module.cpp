@@ -6,7 +6,6 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 */
 
 #define __STDC_FORMAT_MACROS 1
-#define _USE_MATH_DEFINES
 
 #define PY_SSIZE_T_CLEAN
 #define NPY_NO_DEPRECATED_API NPY_1_7_API_VERSION

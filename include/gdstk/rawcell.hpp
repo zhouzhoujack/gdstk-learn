@@ -7,7 +7,6 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 
 #ifndef GDSTK_HEADER_RAWCELL
 #define GDSTK_HEADER_RAWCELL
-#define _USE_MATH_DEFINES
 
 #include <stdint.h>
 #include <stdio.h>

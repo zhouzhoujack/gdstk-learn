@@ -7,7 +7,6 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 
 #ifndef GDSTK_HEADER_GDSTK
 #define GDSTK_HEADER_GDSTK
-#define _USE_MATH_DEFINES
 
 #define GDSTK_VERSION "1.0.2"
 

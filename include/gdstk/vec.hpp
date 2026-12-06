@@ -7,7 +7,6 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 
 #ifndef GDSTK_HEADER_VEC
 #define GDSTK_HEADER_VEC
-#define _USE_MATH_DEFINES
 
 #include <cinttypes>
 #include <math.h>

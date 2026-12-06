@@ -7,7 +7,6 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 
 #ifndef GDSTK_HEADER_UTILS
 #define GDSTK_HEADER_UTILS
-#define _USE_MATH_DEFINES
 
 #define GDSTK_PRINT_BUFFER_COUNT 1024
 #define GDSTK_DOUBLE_BUFFER_COUNT 1024

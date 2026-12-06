@@ -7,7 +7,6 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 
 #ifndef GDSTK_HEADER_ARRAY
 #define GDSTK_HEADER_ARRAY
-#define _USE_MATH_DEFINES
 
 #define ARRAY_GROWTH_FACTOR 2
 #define INITIAL_ARRAY_CAPACITY 4
