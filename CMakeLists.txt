@@ -27,8 +27,21 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     set(GDSTK_BUILD_EXAMPLES ON CACHE BOOL "Build C++ example programs" FORCE)
 endif()
 
+# The C++ test suite is built by default for in-tree builds, but not during
+# Python wheel builds (scikit-build sets SKBUILD).  compile.sh passes
+# -DGDSTK_BUILD_CPP_TESTS=ON together with its --cpp-test flag.
+if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME AND NOT SKBUILD)
+    option(GDSTK_BUILD_CPP_TESTS "Build the C++ test suite" ON)
+else()
+    option(GDSTK_BUILD_CPP_TESTS "Build the C++ test suite" OFF)
+endif()
+
 add_subdirectory(external)
 add_subdirectory(src)
+
+if(GDSTK_BUILD_CPP_TESTS AND BUILD_TESTING)
+    add_subdirectory(cpp-tests)
+endif()
 
 if(GDSTK_BUILD_EXAMPLES)
     add_subdirectory(docs/cpp)
