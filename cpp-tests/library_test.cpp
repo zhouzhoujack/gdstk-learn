@@ -125,7 +125,7 @@ Library make_sample_library() {
 
 Cell* get_cell_by_name(Library& library, const char* name) {
     Cell* cell = library.get_cell(name);
-    CHECK(cell != NULL);
+    EXPECT_TRUE(cell != NULL);
     return cell;
 }
 
@@ -133,7 +133,7 @@ bool has_cell(Array<Cell*>& array, Cell* cell) { return array.index(cell) < arra
 
 }  // namespace
 
-TEST(top_level_1) {
+TEST(Library, top_level_1) {
     Cell* cells[8];
     Library library = make_tree_library(cells);
 
@@ -141,18 +141,18 @@ TEST(top_level_1) {
     Array<RawCell*> top_rawcells = {};
     library.top_level(top_cells, top_rawcells);
 
-    CHECK_EQ(top_cells.count, (uint64_t)4);
-    CHECK(has_cell(top_cells, cells[0]));
-    CHECK(has_cell(top_cells, cells[4]));
-    CHECK(has_cell(top_cells, cells[6]));
-    CHECK(has_cell(top_cells, cells[7]));
+    EXPECT_EQ(top_cells.count, (uint64_t)4);
+    EXPECT_TRUE(has_cell(top_cells, cells[0]));
+    EXPECT_TRUE(has_cell(top_cells, cells[4]));
+    EXPECT_TRUE(has_cell(top_cells, cells[6]));
+    EXPECT_TRUE(has_cell(top_cells, cells[7]));
 
     top_cells.clear();
     top_rawcells.clear();
     library.free_all();
 }
 
-TEST(top_level_2) {
+TEST(Library, top_level_2) {
     Cell* cells[8];
     Library library = make_tree_library(cells);
 
@@ -169,15 +169,15 @@ TEST(top_level_2) {
     Array<Cell*> top_cells = {};
     Array<RawCell*> top_rawcells = {};
     library.top_level(top_cells, top_rawcells);
-    CHECK_EQ(top_cells.count, (uint64_t)1);
-    CHECK(top_cells[0] == cells[7]);
+    EXPECT_EQ(top_cells.count, (uint64_t)1);
+    EXPECT_TRUE(top_cells[0] == cells[7]);
 
     top_cells.clear();
     top_rawcells.clear();
     library.free_all();
 }
 
-TEST(top_level_3) {
+TEST(Library, top_level_3) {
     Cell* cells[8];
     Library library = make_tree_library(cells);
 
@@ -197,29 +197,29 @@ TEST(top_level_3) {
     Array<Cell*> top_cells = {};
     Array<RawCell*> top_rawcells = {};
     library.top_level(top_cells, top_rawcells);
-    CHECK_EQ(top_cells.count, (uint64_t)0);
+    EXPECT_EQ(top_cells.count, (uint64_t)0);
 
     top_cells.clear();
     top_rawcells.clear();
     library.free_all();
 }
 
-TEST(mapping) {
+TEST(Library, mapping) {
     Library empty = {};
     empty.init("Empty", 1e-6, 1e-9);
-    CHECK_EQ(empty.cell_array.count, (uint64_t)0);
-    CHECK(empty.get_cell("X") == NULL);
+    EXPECT_EQ(empty.cell_array.count, (uint64_t)0);
+    EXPECT_TRUE(empty.get_cell("X") == NULL);
     empty.clear();
 
     Cell* cells[8];
     Library library = make_tree_library(cells);
-    CHECK_EQ(library.cell_array.count, (uint64_t)8);
-    CHECK(library.get_cell("tree_0") == cells[0]);
-    CHECK(library.get_cell("X") == NULL);
+    EXPECT_EQ(library.cell_array.count, (uint64_t)8);
+    EXPECT_TRUE(library.get_cell("tree_0") == cells[0]);
+    EXPECT_TRUE(library.get_cell("X") == NULL);
     library.free_all();
 }
 
-TEST(remap) {
+TEST(Library, remap) {
     Library library = make_sample_library();
 
     TagMap map = {};
@@ -228,122 +228,122 @@ TEST(remap) {
     library.remap_tags(map);
 
     Cell* c1 = get_cell_by_name(library, "gl_rw_gds_1");
-    CHECK_EQ(get_layer(c1->polygon_array[0]->tag), 4);
-    CHECK_EQ(get_type(c1->polygon_array[0]->tag), 8);
-    CHECK_EQ(get_layer(c1->label_array[0]->tag), 5);
-    CHECK_EQ(get_type(c1->label_array[0]->tag), 6);
+    EXPECT_EQ(get_layer(c1->polygon_array[0]->tag), 4);
+    EXPECT_EQ(get_type(c1->polygon_array[0]->tag), 8);
+    EXPECT_EQ(get_layer(c1->label_array[0]->tag), 5);
+    EXPECT_EQ(get_type(c1->label_array[0]->tag), 6);
 
     library.remap_tags(map);
     Cell* c2 = get_cell_by_name(library, "gl_rw_gds_2");
-    CHECK_EQ(get_layer(c2->polygon_array[0]->tag), 10);
-    CHECK_EQ(get_type(c2->polygon_array[0]->tag), 11);
+    EXPECT_EQ(get_layer(c2->polygon_array[0]->tag), 10);
+    EXPECT_EQ(get_type(c2->polygon_array[0]->tag), 11);
 
     map.clear();
     library.free_all();
 }
 
-TEST(gds_info) {
+TEST(Library, gds_info) {
     Library library = make_sample_library();
     const std::string filename = temp_path(".gds");
-    CHECK(library.write_gds(filename.c_str(), 20, NULL) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_gds(filename.c_str(), 20, NULL) == ErrorCode::NoError);
 
     LibraryInfo info = {};
-    CHECK(gds_info(filename.c_str(), info) == ErrorCode::NoError);
-    CHECK_EQ(info.cell_names.count, (uint64_t)4);
-    CHECK(info.shape_tags.has_value(tag(0, 0)));
-    CHECK(info.shape_tags.has_value(tag(2, 4)));
-    CHECK_EQ(info.shape_tags.count, (uint64_t)2);
-    CHECK(info.label_tags.has_value(tag(5, 6)));
-    CHECK_EQ(info.label_tags.count, (uint64_t)1);
-    CHECK_EQ(info.num_polygons, (uint64_t)3);
-    CHECK_EQ(info.num_paths, (uint64_t)0);
-    CHECK_EQ(info.num_references, (uint64_t)2);
-    CHECK_EQ(info.num_labels, (uint64_t)1);
-    CHECK_CLOSE(info.unit, 2e-3, 1e-15);
-    CHECK_CLOSE(info.precision, 1e-5, 1e-18);
+    EXPECT_TRUE(gds_info(filename.c_str(), info) == ErrorCode::NoError);
+    EXPECT_EQ(info.cell_names.count, (uint64_t)4);
+    EXPECT_TRUE(info.shape_tags.has_value(tag(0, 0)));
+    EXPECT_TRUE(info.shape_tags.has_value(tag(2, 4)));
+    EXPECT_EQ(info.shape_tags.count, (uint64_t)2);
+    EXPECT_TRUE(info.label_tags.has_value(tag(5, 6)));
+    EXPECT_EQ(info.label_tags.count, (uint64_t)1);
+    EXPECT_EQ(info.num_polygons, (uint64_t)3);
+    EXPECT_EQ(info.num_paths, (uint64_t)0);
+    EXPECT_EQ(info.num_references, (uint64_t)2);
+    EXPECT_EQ(info.num_labels, (uint64_t)1);
+    EXPECT_NEAR(info.unit, 2e-3, 1e-15);
+    EXPECT_NEAR(info.precision, 1e-5, 1e-18);
 
     info.clear();
     remove_file(filename);
     library.free_all();
 }
 
-TEST(rw_gds) {
+TEST(Library, rw_gds) {
     Library library = make_sample_library();
     const std::string filename = temp_path(".gds");
-    CHECK(library.write_gds(filename.c_str(), 20, NULL) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_gds(filename.c_str(), 20, NULL) == ErrorCode::NoError);
 
     Library read_back = read_gds(filename.c_str(), 1e-3);
-    CHECK_STR_EQ(read_back.name, "lib");
-    CHECK_EQ(read_back.cell_array.count, (uint64_t)4);
+    EXPECT_STREQ(read_back.name, "lib");
+    EXPECT_EQ(read_back.cell_array.count, (uint64_t)4);
 
     Cell* c1 = get_cell_by_name(read_back, "gl_rw_gds_1");
-    CHECK_EQ(c1->polygon_array.count, (uint64_t)1);
-    CHECK_EQ(c1->label_array.count, (uint64_t)1);
-    CHECK_CLOSE(c1->polygon_array[0]->area(), 12.0, 1e-9);
-    CHECK_EQ(get_layer(c1->polygon_array[0]->tag), 2);
-    CHECK_EQ(get_type(c1->polygon_array[0]->tag), 4);
-    CHECK_STR_EQ(c1->label_array[0]->text, "label");
-    CHECK_VEC2_CLOSE(c1->label_array[0]->origin, 2, -2, 1e-9);
-    CHECK(c1->label_array[0]->anchor == Anchor::W);
-    CHECK_CLOSE(c1->label_array[0]->rotation, 10 * M_PI / 180, 1e-9);
-    CHECK_CLOSE(c1->label_array[0]->magnification, 1.5, 1e-12);
-    CHECK(c1->label_array[0]->x_reflection);
-    CHECK_EQ(get_layer(c1->label_array[0]->tag), 5);
-    CHECK_EQ(get_type(c1->label_array[0]->tag), 6);
+    EXPECT_EQ(c1->polygon_array.count, (uint64_t)1);
+    EXPECT_EQ(c1->label_array.count, (uint64_t)1);
+    EXPECT_NEAR(c1->polygon_array[0]->area(), 12.0, 1e-9);
+    EXPECT_EQ(get_layer(c1->polygon_array[0]->tag), 2);
+    EXPECT_EQ(get_type(c1->polygon_array[0]->tag), 4);
+    EXPECT_STREQ(c1->label_array[0]->text, "label");
+    EXPECT_VEC2_NEAR(c1->label_array[0]->origin, 2, -2, 1e-9);
+    EXPECT_TRUE(c1->label_array[0]->anchor == Anchor::W);
+    EXPECT_NEAR(c1->label_array[0]->rotation, 10 * M_PI / 180, 1e-9);
+    EXPECT_NEAR(c1->label_array[0]->magnification, 1.5, 1e-12);
+    EXPECT_TRUE(c1->label_array[0]->x_reflection);
+    EXPECT_EQ(get_layer(c1->label_array[0]->tag), 5);
+    EXPECT_EQ(get_type(c1->label_array[0]->tag), 6);
 
     Cell* c2 = get_cell_by_name(read_back, "gl_rw_gds_2");
-    CHECK_EQ(c2->polygon_array.count, (uint64_t)2);
+    EXPECT_EQ(c2->polygon_array.count, (uint64_t)2);
 
     Cell* c3 = get_cell_by_name(read_back, "gl_rw_gds_3");
-    CHECK_EQ(c3->reference_array.count, (uint64_t)1);
-    CHECK(c3->reference_array[0]->cell == c1);
-    CHECK_VEC2_CLOSE(c3->reference_array[0]->origin, 0, 2, 1e-9);
-    CHECK_CLOSE(c3->reference_array[0]->rotation, -0.5 * M_PI, 1e-9);
-    CHECK_CLOSE(c3->reference_array[0]->magnification, 2, 1e-12);
-    CHECK(c3->reference_array[0]->x_reflection);
+    EXPECT_EQ(c3->reference_array.count, (uint64_t)1);
+    EXPECT_TRUE(c3->reference_array[0]->cell == c1);
+    EXPECT_VEC2_NEAR(c3->reference_array[0]->origin, 0, 2, 1e-9);
+    EXPECT_NEAR(c3->reference_array[0]->rotation, -0.5 * M_PI, 1e-9);
+    EXPECT_NEAR(c3->reference_array[0]->magnification, 2, 1e-12);
+    EXPECT_TRUE(c3->reference_array[0]->x_reflection);
 
     Cell* c4 = get_cell_by_name(read_back, "gl_rw_gds_4");
-    CHECK_EQ(c4->reference_array.count, (uint64_t)1);
-    CHECK(c4->reference_array[0]->cell == c2);
-    CHECK_VEC2_CLOSE(c4->reference_array[0]->origin, -2, -4, 1e-9);
-    CHECK_CLOSE(c4->reference_array[0]->rotation, M_PI, 1e-9);
-    CHECK_CLOSE(c4->reference_array[0]->magnification, 0.5, 1e-12);
-    CHECK(c4->reference_array[0]->x_reflection);
-    CHECK_EQ(c4->reference_array[0]->repetition.columns, (uint64_t)2);
-    CHECK_EQ(c4->reference_array[0]->repetition.rows, (uint64_t)3);
-    CHECK(repetition_matches(c4->reference_array[0]->repetition, Vec2{-2, 0}, Vec2{0, 8}));
+    EXPECT_EQ(c4->reference_array.count, (uint64_t)1);
+    EXPECT_TRUE(c4->reference_array[0]->cell == c2);
+    EXPECT_VEC2_NEAR(c4->reference_array[0]->origin, -2, -4, 1e-9);
+    EXPECT_NEAR(c4->reference_array[0]->rotation, M_PI, 1e-9);
+    EXPECT_NEAR(c4->reference_array[0]->magnification, 0.5, 1e-12);
+    EXPECT_TRUE(c4->reference_array[0]->x_reflection);
+    EXPECT_EQ(c4->reference_array[0]->repetition.columns, (uint64_t)2);
+    EXPECT_EQ(c4->reference_array[0]->repetition.rows, (uint64_t)3);
+    EXPECT_TRUE(repetition_matches(c4->reference_array[0]->repetition, Vec2{-2, 0}, Vec2{0, 8}));
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
 
-TEST(rw_gds_filter) {
+TEST(Library, rw_gds_filter) {
     Library library = make_sample_library();
     const std::string filename = temp_path(".gds");
-    CHECK(library.write_gds(filename.c_str(), 20, NULL) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_gds(filename.c_str(), 20, NULL) == ErrorCode::NoError);
 
     Set<Tag> filter = {};
     filter.add(tag(0, 0));
     Library read_back = read_gds(filename.c_str(), 1e-3, 0, &filter);
     filter.clear();
 
-    CHECK_STR_EQ(read_back.name, "lib");
-    CHECK_EQ(read_back.cell_array.count, (uint64_t)4);
+    EXPECT_STREQ(read_back.name, "lib");
+    EXPECT_EQ(read_back.cell_array.count, (uint64_t)4);
 
     Cell* c1 = get_cell_by_name(read_back, "gl_rw_gds_1");
-    CHECK_EQ(c1->polygon_array.count, (uint64_t)0);
-    CHECK_EQ(c1->label_array.count, (uint64_t)1);
+    EXPECT_EQ(c1->polygon_array.count, (uint64_t)0);
+    EXPECT_EQ(c1->label_array.count, (uint64_t)1);
 
     Cell* c2 = get_cell_by_name(read_back, "gl_rw_gds_2");
-    CHECK_EQ(c2->polygon_array.count, (uint64_t)2);
+    EXPECT_EQ(c2->polygon_array.count, (uint64_t)2);
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
 
-TEST(read_gds_missing_refs) {
+TEST(Library, read_gds_missing_refs) {
     Cell* c1 = new_cell("c1");
     add_polygon(c1, rectangle(Vec2{0, -1}, Vec2{1, 2}, tag(2, 4)));
 
@@ -362,9 +362,9 @@ TEST(read_gds_missing_refs) {
 
     ErrorCode error_code = ErrorCode::NoError;
     Library read_back = read_gds(filename.c_str(), 0, 0, NULL, &error_code);
-    CHECK(error_code == ErrorCode::MissingReference);
-    CHECK_EQ(read_back.cell_array.count, (uint64_t)1);
-    CHECK_STR_EQ(read_back.cell_array[0]->name, "c2");
+    EXPECT_TRUE(error_code == ErrorCode::MissingReference);
+    EXPECT_EQ(read_back.cell_array.count, (uint64_t)1);
+    EXPECT_STREQ(read_back.cell_array[0]->name, "c2");
 
     remove_file(filename);
     read_back.free_all();
@@ -372,7 +372,7 @@ TEST(read_gds_missing_refs) {
     free_cell(c1);
 }
 
-TEST(large_layer_number) {
+TEST(Library, large_layer_number) {
     Cell* cell = new_cell("CELL");
     add_polygon(cell, rectangle(Vec2{0, 0}, Vec2{1, 1}, tag(255, 256)));
     add_polygon(cell, rectangle(Vec2{0, 0}, Vec2{1, 1}, tag(50000, 50001)));
@@ -386,29 +386,29 @@ TEST(large_layer_number) {
 
     Set<Tag> tags = {};
     library.get_shape_tags(tags);
-    CHECK_EQ(tags.count, (uint64_t)5);
-    CHECK(tags.has_value(tag(255, 256)));
-    CHECK(tags.has_value(tag(50000, 50001)));
-    CHECK(tags.has_value(tag(60100, 60101)));
-    CHECK(tags.has_value(tag(65535, 65536)));
-    CHECK(tags.has_value(tag(100000, 100001)));
+    EXPECT_EQ(tags.count, (uint64_t)5);
+    EXPECT_TRUE(tags.has_value(tag(255, 256)));
+    EXPECT_TRUE(tags.has_value(tag(50000, 50001)));
+    EXPECT_TRUE(tags.has_value(tag(60100, 60101)));
+    EXPECT_TRUE(tags.has_value(tag(65535, 65536)));
+    EXPECT_TRUE(tags.has_value(tag(100000, 100001)));
     tags.clear();
 
     const std::string filename = temp_path(".gds");
-    CHECK(library.write_gds(filename.c_str(), 0, NULL) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_gds(filename.c_str(), 0, NULL) == ErrorCode::NoError);
 
     Library read_back = read_gds(filename.c_str());
     Set<Tag> read_tags = {};
     read_back.get_shape_tags(read_tags);
-    CHECK_EQ(read_tags.count, (uint64_t)5);
-    CHECK(read_tags.has_value(tag(100000, 100001)));
-    CHECK(read_tags.has_value(tag(65535, 65536)));
+    EXPECT_EQ(read_tags.count, (uint64_t)5);
+    EXPECT_TRUE(read_tags.has_value(tag(100000, 100001)));
+    EXPECT_TRUE(read_tags.has_value(tag(65535, 65536)));
     read_tags.clear();
 
     LibraryInfo info = {};
-    CHECK(gds_info(filename.c_str(), info) == ErrorCode::NoError);
-    CHECK_EQ(info.shape_tags.count, (uint64_t)5);
-    CHECK(info.shape_tags.has_value(tag(60100, 60101)));
+    EXPECT_TRUE(gds_info(filename.c_str(), info) == ErrorCode::NoError);
+    EXPECT_EQ(info.shape_tags.count, (uint64_t)5);
+    EXPECT_TRUE(info.shape_tags.has_value(tag(60100, 60101)));
     info.clear();
 
     remove_file(filename);
@@ -416,57 +416,57 @@ TEST(large_layer_number) {
     free_cell(cell);
 }
 
-TEST(rw_oas) {
+TEST(Library, rw_oas) {
     Library library = make_sample_library();
     const std::string filename = temp_path(".oas");
-    CHECK(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
 
     Library read_back = read_oas(filename.c_str(), 1e-3);
-    CHECK_STR_EQ(read_back.name, "LIB");
-    CHECK_EQ(read_back.cell_array.count, (uint64_t)4);
+    EXPECT_STREQ(read_back.name, "LIB");
+    EXPECT_EQ(read_back.cell_array.count, (uint64_t)4);
 
     Cell* c1 = get_cell_by_name(read_back, "gl_rw_gds_1");
-    CHECK_EQ(c1->polygon_array.count, (uint64_t)1);
-    CHECK_EQ(c1->label_array.count, (uint64_t)1);
-    CHECK_CLOSE(c1->polygon_array[0]->area(), 12.0, 1e-9);
-    CHECK_EQ(get_layer(c1->polygon_array[0]->tag), 2);
-    CHECK_EQ(get_type(c1->polygon_array[0]->tag), 4);
-    CHECK_STR_EQ(c1->label_array[0]->text, "label");
-    CHECK_VEC2_CLOSE(c1->label_array[0]->origin, 2, -2, 1e-9);
-    CHECK(c1->label_array[0]->anchor == Anchor::SW);
-    CHECK_CLOSE(c1->label_array[0]->rotation, 0, 1e-12);
-    CHECK_CLOSE(c1->label_array[0]->magnification, 1, 1e-12);
-    CHECK(!c1->label_array[0]->x_reflection);
-    CHECK_EQ(get_layer(c1->label_array[0]->tag), 5);
-    CHECK_EQ(get_type(c1->label_array[0]->tag), 6);
+    EXPECT_EQ(c1->polygon_array.count, (uint64_t)1);
+    EXPECT_EQ(c1->label_array.count, (uint64_t)1);
+    EXPECT_NEAR(c1->polygon_array[0]->area(), 12.0, 1e-9);
+    EXPECT_EQ(get_layer(c1->polygon_array[0]->tag), 2);
+    EXPECT_EQ(get_type(c1->polygon_array[0]->tag), 4);
+    EXPECT_STREQ(c1->label_array[0]->text, "label");
+    EXPECT_VEC2_NEAR(c1->label_array[0]->origin, 2, -2, 1e-9);
+    EXPECT_TRUE(c1->label_array[0]->anchor == Anchor::SW);
+    EXPECT_NEAR(c1->label_array[0]->rotation, 0, 1e-12);
+    EXPECT_NEAR(c1->label_array[0]->magnification, 1, 1e-12);
+    EXPECT_TRUE(!c1->label_array[0]->x_reflection);
+    EXPECT_EQ(get_layer(c1->label_array[0]->tag), 5);
+    EXPECT_EQ(get_type(c1->label_array[0]->tag), 6);
 
     Cell* c2 = get_cell_by_name(read_back, "gl_rw_gds_2");
-    CHECK_EQ(c2->polygon_array.count, (uint64_t)1);
+    EXPECT_EQ(c2->polygon_array.count, (uint64_t)1);
 
     Cell* c3 = get_cell_by_name(read_back, "gl_rw_gds_3");
-    CHECK_EQ(c3->reference_array.count, (uint64_t)1);
-    CHECK(c3->reference_array[0]->cell == c1);
-    CHECK_VEC2_CLOSE(c3->reference_array[0]->origin, 0, 2, 1e-9);
-    CHECK_CLOSE(c3->reference_array[0]->rotation, -0.5 * M_PI, 1e-9);
-    CHECK(c3->reference_array[0]->x_reflection);
+    EXPECT_EQ(c3->reference_array.count, (uint64_t)1);
+    EXPECT_TRUE(c3->reference_array[0]->cell == c1);
+    EXPECT_VEC2_NEAR(c3->reference_array[0]->origin, 0, 2, 1e-9);
+    EXPECT_NEAR(c3->reference_array[0]->rotation, -0.5 * M_PI, 1e-9);
+    EXPECT_TRUE(c3->reference_array[0]->x_reflection);
 
     Cell* c4 = get_cell_by_name(read_back, "gl_rw_gds_4");
-    CHECK_EQ(c4->reference_array.count, (uint64_t)1);
-    CHECK(c4->reference_array[0]->cell == c2);
-    CHECK_VEC2_CLOSE(c4->reference_array[0]->origin, -2, -4, 1e-9);
-    CHECK_CLOSE(c4->reference_array[0]->rotation, M_PI, 1e-9);
-    CHECK_CLOSE(c4->reference_array[0]->magnification, 0.5, 1e-12);
-    CHECK(c4->reference_array[0]->x_reflection);
-    CHECK_EQ(c4->reference_array[0]->repetition.columns, (uint64_t)2);
-    CHECK_EQ(c4->reference_array[0]->repetition.rows, (uint64_t)3);
-    CHECK(repetition_matches(c4->reference_array[0]->repetition, Vec2{-2, 0}, Vec2{0, 8}));
+    EXPECT_EQ(c4->reference_array.count, (uint64_t)1);
+    EXPECT_TRUE(c4->reference_array[0]->cell == c2);
+    EXPECT_VEC2_NEAR(c4->reference_array[0]->origin, -2, -4, 1e-9);
+    EXPECT_NEAR(c4->reference_array[0]->rotation, M_PI, 1e-9);
+    EXPECT_NEAR(c4->reference_array[0]->magnification, 0.5, 1e-12);
+    EXPECT_TRUE(c4->reference_array[0]->x_reflection);
+    EXPECT_EQ(c4->reference_array[0]->repetition.columns, (uint64_t)2);
+    EXPECT_EQ(c4->reference_array[0]->repetition.rows, (uint64_t)3);
+    EXPECT_TRUE(repetition_matches(c4->reference_array[0]->repetition, Vec2{-2, 0}, Vec2{0, 8}));
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
 
-TEST(replace) {
+TEST(Library, replace) {
     // Cell -> Cell replacement updates references by pointer.
     Library library = {};
     library.init("LIB", 1e-6, 1e-9);
@@ -480,9 +480,9 @@ TEST(replace) {
     library.cell_array.append(user);
 
     library.replace_cell(old_cell, new_cell_);
-    CHECK(library.get_cell("OLD") == NULL);
-    CHECK(library.get_cell("NEW") == new_cell_);
-    CHECK(user->reference_array[0]->cell == new_cell_);
+    EXPECT_TRUE(library.get_cell("OLD") == NULL);
+    EXPECT_TRUE(library.get_cell("NEW") == new_cell_);
+    EXPECT_TRUE(user->reference_array[0]->cell == new_cell_);
 
     free_cell(old_cell);
 
@@ -499,36 +499,36 @@ TEST(replace) {
 
     Cell* replacement = new_cell("RAWN");
     library.replace_cell(rawcell, replacement);
-    CHECK(library.get_rawcell("RAWN") == NULL);
-    CHECK(library.get_cell("RAWN") == replacement);
+    EXPECT_TRUE(library.get_rawcell("RAWN") == NULL);
+    EXPECT_TRUE(library.get_cell("RAWN") == replacement);
     // Name-based references keep pointing to the (unchanged) name.
-    CHECK(user2->reference_array[0]->type == ReferenceType::Name);
-    CHECK_STR_EQ(user2->reference_array[0]->name, "RAWN");
+    EXPECT_TRUE(user2->reference_array[0]->type == ReferenceType::Name);
+    EXPECT_STREQ(user2->reference_array[0]->name, "RAWN");
 
     rawcell->clear();
     free_allocation(rawcell);
     library.free_all();
 }
 
-TEST(layers_and_types) {
+TEST(Library, layers_and_types) {
     Library library = make_sample_library();
     Set<Tag> shape_tags = {};
     Set<Tag> label_tags = {};
     library.get_shape_tags(shape_tags);
     library.get_label_tags(label_tags);
 
-    CHECK_EQ(shape_tags.count, (uint64_t)2);
-    CHECK(shape_tags.has_value(tag(2, 4)));
-    CHECK(shape_tags.has_value(tag(0, 0)));
-    CHECK_EQ(label_tags.count, (uint64_t)1);
-    CHECK(label_tags.has_value(tag(5, 6)));
+    EXPECT_EQ(shape_tags.count, (uint64_t)2);
+    EXPECT_TRUE(shape_tags.has_value(tag(2, 4)));
+    EXPECT_TRUE(shape_tags.has_value(tag(0, 0)));
+    EXPECT_EQ(label_tags.count, (uint64_t)1);
+    EXPECT_TRUE(label_tags.has_value(tag(5, 6)));
 
     shape_tags.clear();
     label_tags.clear();
     library.free_all();
 }
 
-TEST(aref_vectors) {
+TEST(Library, aref_vectors) {
     Library library = {};
     library.init("LIB", 1e-6, 1e-9);
     Cell* leaf = new_cell(library, "LEAF");
@@ -550,25 +550,25 @@ TEST(aref_vectors) {
     add_reference(top, ref);
 
     const std::string filename = temp_path(".gds");
-    CHECK(library.write_gds(filename.c_str(), 0, NULL) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_gds(filename.c_str(), 0, NULL) == ErrorCode::NoError);
 
     Library read_back = read_gds(filename.c_str());
     Cell* read_top = get_cell_by_name(read_back, "TOP");
-    CHECK_EQ(read_top->reference_array.count, (uint64_t)1);
+    EXPECT_EQ(read_top->reference_array.count, (uint64_t)1);
     Reference* read_ref = read_top->reference_array[0];
-    CHECK_EQ(read_ref->repetition.columns, (uint64_t)2);
-    CHECK_EQ(read_ref->repetition.rows, (uint64_t)3);
-    CHECK_VEC2_CLOSE(read_ref->origin, -25, 35, 1e-9);
-    CHECK_CLOSE(read_ref->rotation, 0.5 * M_PI, 1e-9);
-    CHECK_CLOSE(read_ref->magnification, 2, 1e-12);
-    CHECK(read_ref->x_reflection);
+    EXPECT_EQ(read_ref->repetition.columns, (uint64_t)2);
+    EXPECT_EQ(read_ref->repetition.rows, (uint64_t)3);
+    EXPECT_VEC2_NEAR(read_ref->origin, -25, 35, 1e-9);
+    EXPECT_NEAR(read_ref->rotation, 0.5 * M_PI, 1e-9);
+    EXPECT_NEAR(read_ref->magnification, 2, 1e-12);
+    EXPECT_TRUE(read_ref->x_reflection);
 
     // The repetition is the grid i * v1 + j * v2, with v1 and v2 transformed
     // by the reference rotation and reflection (magnification is not applied
     // to AREF vectors).
     Array<Vec2> offsets = {};
     read_ref->repetition.get_offsets(offsets);
-    CHECK_EQ(offsets.count, (uint64_t)6);
+    EXPECT_EQ(offsets.count, (uint64_t)6);
     const Vec2 expected[6] = {{0, 0}, {0, -20}, {-30, 0}, {-30, -20}, {-60, 0}, {-60, -20}};
     for (uint64_t i = 0; i < COUNT(expected); i++) {
         bool found = false;
@@ -579,7 +579,7 @@ TEST(aref_vectors) {
                 break;
             }
         }
-        CHECK(found);
+        EXPECT_TRUE(found);
     }
     offsets.clear();
 
@@ -588,7 +588,7 @@ TEST(aref_vectors) {
     library.free_all();
 }
 
-TEST(rename_cell) {
+TEST(Library, rename_cell) {
     Cell* c1 = new_cell("C1");
     Cell* c2 = new_cell("C2");
     Cell* c3 = new_cell("C3");
@@ -615,22 +615,22 @@ TEST(rename_cell) {
     library.cell_array.append(c4);
 
     library.rename_cell("C1", "c1");
-    CHECK_STR_EQ(c1->name, "c1");
-    CHECK_STR_EQ(c2->name, "C2");
-    CHECK_STR_EQ(c3->name, "C3");
-    CHECK(c2->reference_array[0]->type == ReferenceType::Name);
-    CHECK_STR_EQ(c2->reference_array[0]->name, "c1");
-    CHECK(c4->reference_array[0]->type == ReferenceType::Name);
-    CHECK_STR_EQ(c4->reference_array[0]->name, "c1");
-    CHECK(c4->reference_array[1]->cell == c3);
+    EXPECT_STREQ(c1->name, "c1");
+    EXPECT_STREQ(c2->name, "C2");
+    EXPECT_STREQ(c3->name, "C3");
+    EXPECT_TRUE(c2->reference_array[0]->type == ReferenceType::Name);
+    EXPECT_STREQ(c2->reference_array[0]->name, "c1");
+    EXPECT_TRUE(c4->reference_array[0]->type == ReferenceType::Name);
+    EXPECT_STREQ(c4->reference_array[0]->name, "c1");
+    EXPECT_TRUE(c4->reference_array[1]->cell == c3);
 
     library.rename_cell(c1, "C1");
-    CHECK_STR_EQ(c1->name, "C1");
-    CHECK_STR_EQ(c2->name, "C2");
-    CHECK_STR_EQ(c3->name, "C3");
-    CHECK_STR_EQ(c2->reference_array[0]->name, "C1");
-    CHECK_STR_EQ(c4->reference_array[0]->name, "C1");
-    CHECK(c4->reference_array[1]->cell == c3);
+    EXPECT_STREQ(c1->name, "C1");
+    EXPECT_STREQ(c2->name, "C2");
+    EXPECT_STREQ(c3->name, "C3");
+    EXPECT_STREQ(c2->reference_array[0]->name, "C1");
+    EXPECT_STREQ(c4->reference_array[0]->name, "C1");
+    EXPECT_TRUE(c4->reference_array[1]->cell == c3);
 
     free_cell(c4);
     free_cell(c3);
@@ -639,7 +639,7 @@ TEST(rename_cell) {
     library.clear();
 }
 
-TEST(roundtrip_path_ends) {
+TEST(Library, roundtrip_path_ends) {
     // FlexPath
     {
         Library library = {};
@@ -654,26 +654,26 @@ TEST(roundtrip_path_ends) {
 
         const std::string gds_name = temp_path(".gds");
         const std::string oas_name = temp_path(".oas");
-        CHECK(library.write_gds(gds_name.c_str(), 0, NULL) == ErrorCode::NoError);
-        CHECK(library.write_oas(oas_name.c_str(), 0, 6, 0) == ErrorCode::NoError);
+        EXPECT_TRUE(library.write_gds(gds_name.c_str(), 0, NULL) == ErrorCode::NoError);
+        EXPECT_TRUE(library.write_oas(oas_name.c_str(), 0, 6, 0) == ErrorCode::NoError);
 
         Library gds_lib = read_gds(gds_name.c_str());
         Array<FlexPath*> gds_paths = {};
         gds_lib.cell_array[0]->get_flexpaths(true, -1, false, 0, gds_paths);
-        CHECK_EQ(gds_paths.count, (uint64_t)1);
+        EXPECT_EQ(gds_paths.count, (uint64_t)1);
         if (gds_paths.count > 0) {
-            CHECK(gds_paths[0]->elements[0].end_type == EndType::Extended);
-            CHECK_VEC2_CLOSE(gds_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
+            EXPECT_TRUE(gds_paths[0]->elements[0].end_type == EndType::Extended);
+            EXPECT_VEC2_NEAR(gds_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
         }
         free_flexpath_array(gds_paths);
 
         Library oas_lib = read_oas(oas_name.c_str());
         Array<FlexPath*> oas_paths = {};
         oas_lib.cell_array[0]->get_flexpaths(true, -1, false, 0, oas_paths);
-        CHECK_EQ(oas_paths.count, (uint64_t)1);
+        EXPECT_EQ(oas_paths.count, (uint64_t)1);
         if (oas_paths.count > 0) {
-            CHECK(oas_paths[0]->elements[0].end_type == EndType::Extended);
-            CHECK_VEC2_CLOSE(oas_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
+            EXPECT_TRUE(oas_paths[0]->elements[0].end_type == EndType::Extended);
+            EXPECT_VEC2_NEAR(oas_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
         }
         free_flexpath_array(oas_paths);
 
@@ -698,26 +698,26 @@ TEST(roundtrip_path_ends) {
 
         const std::string gds_name = temp_path(".gds");
         const std::string oas_name = temp_path(".oas");
-        CHECK(library.write_gds(gds_name.c_str(), 0, NULL) == ErrorCode::NoError);
-        CHECK(library.write_oas(oas_name.c_str(), 0, 6, 0) == ErrorCode::NoError);
+        EXPECT_TRUE(library.write_gds(gds_name.c_str(), 0, NULL) == ErrorCode::NoError);
+        EXPECT_TRUE(library.write_oas(oas_name.c_str(), 0, 6, 0) == ErrorCode::NoError);
 
         Library gds_lib = read_gds(gds_name.c_str());
         Array<FlexPath*> gds_paths = {};
         gds_lib.cell_array[0]->get_flexpaths(true, -1, false, 0, gds_paths);
-        CHECK_EQ(gds_paths.count, (uint64_t)1);
+        EXPECT_EQ(gds_paths.count, (uint64_t)1);
         if (gds_paths.count > 0) {
-            CHECK(gds_paths[0]->elements[0].end_type == EndType::Extended);
-            CHECK_VEC2_CLOSE(gds_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
+            EXPECT_TRUE(gds_paths[0]->elements[0].end_type == EndType::Extended);
+            EXPECT_VEC2_NEAR(gds_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
         }
         free_flexpath_array(gds_paths);
 
         Library oas_lib = read_oas(oas_name.c_str());
         Array<FlexPath*> oas_paths = {};
         oas_lib.cell_array[0]->get_flexpaths(true, -1, false, 0, oas_paths);
-        CHECK_EQ(oas_paths.count, (uint64_t)1);
+        EXPECT_EQ(oas_paths.count, (uint64_t)1);
         if (oas_paths.count > 0) {
-            CHECK(oas_paths[0]->elements[0].end_type == EndType::Extended);
-            CHECK_VEC2_CLOSE(oas_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
+            EXPECT_TRUE(oas_paths[0]->elements[0].end_type == EndType::Extended);
+            EXPECT_VEC2_NEAR(oas_paths[0]->elements[0].end_extensions, 0.1, 0, 1e-9);
         }
         free_flexpath_array(oas_paths);
 
@@ -729,7 +729,7 @@ TEST(roundtrip_path_ends) {
     }
 }
 
-TEST(roundtrip_path_width_oas) {
+TEST(Library, roundtrip_path_width_oas) {
     {
         Library library = {};
         library.init("LIB", 1e-6, 1e-9);
@@ -740,13 +740,13 @@ TEST(roundtrip_path_width_oas) {
         add_flexpath(cell, path);
 
         const std::string filename = temp_path(".oas");
-        CHECK(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
+        EXPECT_TRUE(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
         Library read_back = read_oas(filename.c_str());
         Array<FlexPath*> paths = {};
         read_back.cell_array[0]->get_flexpaths(true, -1, false, 0, paths);
-        CHECK_EQ(paths.count, (uint64_t)1);
+        EXPECT_EQ(paths.count, (uint64_t)1);
         if (paths.count > 0) {
-            CHECK_CLOSE(2 * paths[0]->elements[0].half_width_and_offset[0].u, 2, 1e-9);
+            EXPECT_NEAR(2 * paths[0]->elements[0].half_width_and_offset[0].u, 2, 1e-9);
         }
         free_flexpath_array(paths);
         remove_file(filename);
@@ -764,13 +764,13 @@ TEST(roundtrip_path_width_oas) {
         add_robustpath(cell, path);
 
         const std::string filename = temp_path(".oas");
-        CHECK(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
+        EXPECT_TRUE(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
         Library read_back = read_oas(filename.c_str());
         Array<FlexPath*> paths = {};
         read_back.cell_array[0]->get_flexpaths(true, -1, false, 0, paths);
-        CHECK_EQ(paths.count, (uint64_t)1);
+        EXPECT_EQ(paths.count, (uint64_t)1);
         if (paths.count > 0) {
-            CHECK_CLOSE(2 * paths[0]->elements[0].half_width_and_offset[0].u, 2, 1e-9);
+            EXPECT_NEAR(2 * paths[0]->elements[0].half_width_and_offset[0].u, 2, 1e-9);
         }
         free_flexpath_array(paths);
         remove_file(filename);
@@ -779,38 +779,38 @@ TEST(roundtrip_path_width_oas) {
     }
 }
 
-TEST(write_min_length_path) {
+TEST(Library, write_min_length_path) {
     const std::string source_name = std::string(GDSTK_TESTS_DIR) + "/min_length_path.oas";
     Library source = read_oas(source_name.c_str());
-    CHECK_EQ(source.cell_array.count, (uint64_t)1);
+    EXPECT_EQ(source.cell_array.count, (uint64_t)1);
     if (source.cell_array.count == 0) return;
     Array<FlexPath*> source_paths = {};
     Array<RobustPath*> source_robustpaths = {};
     source.cell_array[0]->get_flexpaths(true, -1, false, 0, source_paths);
     source.cell_array[0]->get_robustpaths(true, -1, false, 0, source_robustpaths);
-    CHECK(source_paths.count + source_robustpaths.count > 0);
+    EXPECT_TRUE(source_paths.count + source_robustpaths.count > 0);
 
     const std::string gds_name = temp_path(".gds");
     const std::string oas_name = temp_path(".oas");
-    CHECK(source.write_gds(gds_name.c_str(), 0, NULL) == ErrorCode::NoError);
-    CHECK(source.write_oas(oas_name.c_str(), 0, 6, 0) == ErrorCode::NoError);
+    EXPECT_TRUE(source.write_gds(gds_name.c_str(), 0, NULL) == ErrorCode::NoError);
+    EXPECT_TRUE(source.write_oas(oas_name.c_str(), 0, 6, 0) == ErrorCode::NoError);
 
     Library gds_lib = read_gds(gds_name.c_str());
     Library oas_lib = read_oas(oas_name.c_str());
-    CHECK(gds_lib.cell_array.count > 0);
-    CHECK(oas_lib.cell_array.count > 0);
+    EXPECT_TRUE(gds_lib.cell_array.count > 0);
+    EXPECT_TRUE(oas_lib.cell_array.count > 0);
 
     // Spines must survive the round-trip unchanged.
     if (source_paths.count > 0 && gds_lib.cell_array.count > 0) {
         Array<FlexPath*> paths = {};
         gds_lib.cell_array[0]->get_flexpaths(true, -1, false, 0, paths);
-        CHECK_EQ(paths.count, source_paths.count);
+        EXPECT_EQ(paths.count, source_paths.count);
         for (uint64_t i = 0; i < paths.count && i < source_paths.count; i++) {
             Array<Vec2>& expected = source_paths[i]->spine.point_array;
             Array<Vec2>& actual = paths[i]->spine.point_array;
-            CHECK_EQ(actual.count, expected.count);
+            EXPECT_EQ(actual.count, expected.count);
             for (uint64_t j = 0; j < actual.count && j < expected.count; j++) {
-                CHECK_VEC2_CLOSE(actual[j], expected[j].x, expected[j].y, 1e-9);
+                EXPECT_VEC2_NEAR(actual[j], expected[j].x, expected[j].y, 1e-9);
             }
         }
         free_flexpath_array(paths);
@@ -825,7 +825,7 @@ TEST(write_min_length_path) {
     source.free_all();
 }
 
-TEST(empty_path_warning) {
+TEST(Library, empty_path_warning) {
     for (int simple = 1; simple >= 0; simple--) {
         Library library = {};
         library.init("test", 1e-6, 1e-9);
@@ -843,11 +843,11 @@ TEST(empty_path_warning) {
         const ErrorCode gds_code = library.write_gds(gds_name.c_str(), 0, NULL);
         const ErrorCode oas_code = library.write_oas(oas_name.c_str(), 0, 6, 0);
         if (simple) {
-            CHECK(gds_code == ErrorCode::NoError);
-            CHECK(oas_code == ErrorCode::NoError);
+            EXPECT_TRUE(gds_code == ErrorCode::NoError);
+            EXPECT_TRUE(oas_code == ErrorCode::NoError);
         } else {
-            CHECK(gds_code == ErrorCode::EmptyPath);
-            CHECK(oas_code == ErrorCode::EmptyPath);
+            EXPECT_TRUE(gds_code == ErrorCode::EmptyPath);
+            EXPECT_TRUE(oas_code == ErrorCode::EmptyPath);
         }
 
         remove_file(gds_name);
@@ -855,5 +855,3 @@ TEST(empty_path_warning) {
         library.free_all();
     }
 }
-
-TEST_MAIN("library")

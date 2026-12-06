@@ -76,16 +76,16 @@ RobustPath* build_fixture_path() {
 
 }  // namespace
 
-TEST(init) {
+TEST(RobustPath, init) {
     RobustPath* path = new_robustpath(Vec2{0, 0}, 1, 2, 0, 1e-2, 1000, tag(0, 0));
-    CHECK_EQ(get_layer(path->elements[0].tag), 0);
-    CHECK_EQ(get_type(path->elements[0].tag), 0);
-    CHECK_CLOSE(path->tolerance, 1e-2, 1e-15);
-    CHECK_EQ(path->max_evals, 1000);
-    CHECK(!path->simple_path);
-    CHECK(path->elements[0].end_type == EndType::Flush);
-    CHECK_EQ(path->num_elements, 1);
-    CHECK_EQ(path->subpath_array.count, 0);
+    EXPECT_EQ(get_layer(path->elements[0].tag), 0);
+    EXPECT_EQ(get_type(path->elements[0].tag), 0);
+    EXPECT_NEAR(path->tolerance, 1e-2, 1e-15);
+    EXPECT_EQ(path->max_evals, 1000);
+    EXPECT_TRUE(!path->simple_path);
+    EXPECT_TRUE(path->elements[0].end_type == EndType::Flush);
+    EXPECT_EQ(path->num_elements, 1);
+    EXPECT_EQ(path->subpath_array.count, 0);
 
     path->elements[0].tag = tag(1, 2);
     path->tolerance = 1e-3;
@@ -94,13 +94,13 @@ TEST(init) {
     path->elements[0].end_type = EndType::Extended;
     path->elements[0].end_extensions = Vec2{1, 2};
 
-    CHECK_EQ(get_layer(path->elements[0].tag), 1);
-    CHECK_EQ(get_type(path->elements[0].tag), 2);
-    CHECK_CLOSE(path->tolerance, 1e-3, 1e-15);
-    CHECK_EQ(path->max_evals, 10);
-    CHECK(path->simple_path);
-    CHECK(path->elements[0].end_type == EndType::Extended);
-    CHECK_VEC2(path->elements[0].end_extensions, 1, 2);
+    EXPECT_EQ(get_layer(path->elements[0].tag), 1);
+    EXPECT_EQ(get_type(path->elements[0].tag), 2);
+    EXPECT_NEAR(path->tolerance, 1e-3, 1e-15);
+    EXPECT_EQ(path->max_evals, 10);
+    EXPECT_TRUE(path->simple_path);
+    EXPECT_TRUE(path->elements[0].end_type == EndType::Extended);
+    EXPECT_VEC2(path->elements[0].end_extensions, 1, 2);
     path->clear();
     free_allocation(path);
 
@@ -108,18 +108,18 @@ TEST(init) {
     const double offsets[] = {0, 0};
     const Tag tags[] = {tag(3, 4), tag(3, 5)};
     RobustPath* multi = new_robustpath(Vec2{0, 0}, widths, offsets, 1e-2, 1000, tags, 2);
-    CHECK_EQ(get_layer(multi->elements[0].tag), 3);
-    CHECK_EQ(get_type(multi->elements[0].tag), 4);
-    CHECK_EQ(get_layer(multi->elements[1].tag), 3);
-    CHECK_EQ(get_type(multi->elements[1].tag), 5);
-    CHECK_EQ(multi->num_elements, 2);
-    CHECK_EQ(multi->subpath_array.count, 0);
+    EXPECT_EQ(get_layer(multi->elements[0].tag), 3);
+    EXPECT_EQ(get_type(multi->elements[0].tag), 4);
+    EXPECT_EQ(get_layer(multi->elements[1].tag), 3);
+    EXPECT_EQ(get_type(multi->elements[1].tag), 5);
+    EXPECT_EQ(multi->num_elements, 2);
+    EXPECT_EQ(multi->subpath_array.count, 0);
     multi->elements[0].tag = tag(5, 3);
     multi->elements[1].tag = tag(4, 2);
-    CHECK_EQ(get_layer(multi->elements[0].tag), 5);
-    CHECK_EQ(get_type(multi->elements[0].tag), 3);
-    CHECK_EQ(get_layer(multi->elements[1].tag), 4);
-    CHECK_EQ(get_type(multi->elements[1].tag), 2);
+    EXPECT_EQ(get_layer(multi->elements[0].tag), 5);
+    EXPECT_EQ(get_type(multi->elements[0].tag), 3);
+    EXPECT_EQ(get_layer(multi->elements[1].tag), 4);
+    EXPECT_EQ(get_type(multi->elements[1].tag), 2);
     multi->clear();
     free_allocation(multi);
 
@@ -128,12 +128,12 @@ TEST(init) {
     const Tag tags2[] = {tag(0, 0), tag(0, 0)};
     RobustPath* horizontal = new_robustpath(Vec2{1, 1}, widths2, offsets2, 1e-2, 1000, tags2, 2);
     horizontal->horizontal(10, NULL, NULL, false);
-    CHECK_EQ(get_layer(horizontal->elements[0].tag), 0);
-    CHECK_EQ(get_layer(horizontal->elements[1].tag), 0);
-    CHECK_EQ(get_type(horizontal->elements[0].tag), 0);
-    CHECK_EQ(get_type(horizontal->elements[1].tag), 0);
-    CHECK_EQ(horizontal->num_elements, 2);
-    CHECK_EQ(horizontal->subpath_array.count, 1);
+    EXPECT_EQ(get_layer(horizontal->elements[0].tag), 0);
+    EXPECT_EQ(get_layer(horizontal->elements[1].tag), 0);
+    EXPECT_EQ(get_type(horizontal->elements[0].tag), 0);
+    EXPECT_EQ(get_type(horizontal->elements[1].tag), 0);
+    EXPECT_EQ(horizontal->num_elements, 2);
+    EXPECT_EQ(horizontal->subpath_array.count, 1);
     horizontal->clear();
     free_allocation(horizontal);
 
@@ -141,16 +141,16 @@ TEST(init) {
     const double offsets3[] = {-1, 1};
     const Tag tags3[] = {tag(3, 4), tag(3, 5)};
     RobustPath* tagged = new_robustpath(Vec2{0, -1}, widths3, offsets3, 1e-2, 1000, tags3, 2);
-    CHECK_EQ(get_layer(tagged->elements[0].tag), 3);
-    CHECK_EQ(get_type(tagged->elements[0].tag), 4);
-    CHECK_EQ(get_layer(tagged->elements[1].tag), 3);
-    CHECK_EQ(get_type(tagged->elements[1].tag), 5);
-    CHECK_EQ(tagged->num_elements, 2);
+    EXPECT_EQ(get_layer(tagged->elements[0].tag), 3);
+    EXPECT_EQ(get_type(tagged->elements[0].tag), 4);
+    EXPECT_EQ(get_layer(tagged->elements[1].tag), 3);
+    EXPECT_EQ(get_type(tagged->elements[1].tag), 5);
+    EXPECT_EQ(tagged->num_elements, 2);
     tagged->clear();
     free_allocation(tagged);
 }
 
-TEST(transforms) {
+TEST(RobustPath, transforms) {
     for (int scale_width = 1; scale_width >= 0; scale_width--) {
         const double widths[] = {0.1, 0.2};
         const double offsets[] = {-0.15, 0.15};
@@ -203,7 +203,7 @@ TEST(transforms) {
 
         Cell* expected = proof_cell(scale_width ? "RobustPath:scale_width_True"
                                                 : "RobustPath:scale_width_False");
-        CHECK_SAME_SHAPE(actual, expected->polygon_array);
+        EXPECT_SAME_SHAPE(actual, expected->polygon_array);
 
         free_polygon_array(actual);
         for (int i = 0; i < 6; i++) {
@@ -213,152 +213,150 @@ TEST(transforms) {
     }
 }
 
-TEST(position) {
+TEST(RobustPath, position) {
     RobustPath* path = build_fixture_path();
     const double s2 = sqrt(2.0);
 
-    CHECK_VEC2_CLOSE(path->position(-0.1, true), -1, 0, 1e-9);
-    CHECK_VEC2_CLOSE(path->position(0, true), -1, 0, 1e-9);
-    CHECK_VEC2_CLOSE(path->position(0.5, true), 0, 0.5, 1e-9);
-    CHECK_VEC2_CLOSE(path->position(1, true), 1, 1, 1e-9);
-    CHECK_VEC2_CLOSE(path->position(1.5, true), 1 + s2, -1 + s2, 1e-9);
-    CHECK_VEC2_CLOSE(path->position(2, true), 3, -1, 1e-9);
-    CHECK_VEC2_CLOSE(path->position(2.1, true), 3, -1, 1e-9);
+    EXPECT_VEC2_NEAR(path->position(-0.1, true), -1, 0, 1e-9);
+    EXPECT_VEC2_NEAR(path->position(0, true), -1, 0, 1e-9);
+    EXPECT_VEC2_NEAR(path->position(0.5, true), 0, 0.5, 1e-9);
+    EXPECT_VEC2_NEAR(path->position(1, true), 1, 1, 1e-9);
+    EXPECT_VEC2_NEAR(path->position(1.5, true), 1 + s2, -1 + s2, 1e-9);
+    EXPECT_VEC2_NEAR(path->position(2, true), 3, -1, 1e-9);
+    EXPECT_VEC2_NEAR(path->position(2.1, true), 3, -1, 1e-9);
 
     path->clear();
     free_allocation(path);
 }
 
-TEST(gradient) {
+TEST(RobustPath, gradient) {
     RobustPath* path = build_fixture_path();
 
-    CHECK_VEC2_CLOSE(path->gradient(-0.1, true), 2, 1, 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(0, true), 2, 1, 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(0.5, true), 2, 1, 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(1, true), 2, 1, 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(1, false), M_PI, 0, 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(1.5, true), M_PI / sqrt(2.0), -M_PI / sqrt(2.0), 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(2, true), 0, -M_PI, 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(2, false), 0, -M_PI, 1e-9);
-    CHECK_VEC2_CLOSE(path->gradient(2.1, true), 0, -M_PI, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(-0.1, true), 2, 1, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(0, true), 2, 1, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(0.5, true), 2, 1, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(1, true), 2, 1, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(1, false), M_PI, 0, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(1.5, true), M_PI / sqrt(2.0), -M_PI / sqrt(2.0), 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(2, true), 0, -M_PI, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(2, false), 0, -M_PI, 1e-9);
+    EXPECT_VEC2_NEAR(path->gradient(2.1, true), 0, -M_PI, 1e-9);
 
     path->clear();
     free_allocation(path);
 }
 
-TEST(widths) {
+TEST(RobustPath, widths) {
     RobustPath* path = build_fixture_path();
     double values[2];
 
     path->width(-0.1, true, values);
-    CHECK_CLOSE(values[0], 0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0, 1e-9);
+    EXPECT_NEAR(values[0], 0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0, 1e-9);
 
     path->width(0, true, values);
-    CHECK_CLOSE(values[0], 0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0, 1e-9);
+    EXPECT_NEAR(values[0], 0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0, 1e-9);
 
     path->width(0.5, true, values);
-    CHECK_CLOSE(values[0], 0.15, 1e-9);
-    CHECK_CLOSE(values[1], 0.05, 1e-9);
+    EXPECT_NEAR(values[0], 0.15, 1e-9);
+    EXPECT_NEAR(values[1], 0.05, 1e-9);
 
     path->width(1, true, values);
-    CHECK_CLOSE(values[0], 0.2, 1e-9);
-    CHECK_CLOSE(values[1], 0.1, 1e-9);
+    EXPECT_NEAR(values[0], 0.2, 1e-9);
+    EXPECT_NEAR(values[1], 0.1, 1e-9);
 
     path->width(1, false, values);
-    CHECK_CLOSE(values[0], 0.15, 1e-9);
-    CHECK_CLOSE(values[1], 0.15, 1e-9);
+    EXPECT_NEAR(values[0], 0.15, 1e-9);
+    EXPECT_NEAR(values[1], 0.15, 1e-9);
 
     path->width(1.5, true, values);
-    CHECK_CLOSE(values[0], 0.15, 1e-9);
-    CHECK_CLOSE(values[1], 0.15, 1e-9);
+    EXPECT_NEAR(values[0], 0.15, 1e-9);
+    EXPECT_NEAR(values[1], 0.15, 1e-9);
 
     path->width(2, true, values);
-    CHECK_CLOSE(values[0], 0.15, 1e-9);
-    CHECK_CLOSE(values[1], 0.15, 1e-9);
+    EXPECT_NEAR(values[0], 0.15, 1e-9);
+    EXPECT_NEAR(values[1], 0.15, 1e-9);
 
     path->width(2, false, values);
-    CHECK_CLOSE(values[0], 0.15, 1e-9);
-    CHECK_CLOSE(values[1], 0.15, 1e-9);
+    EXPECT_NEAR(values[0], 0.15, 1e-9);
+    EXPECT_NEAR(values[1], 0.15, 1e-9);
 
     path->width(2.1, true, values);
-    CHECK_CLOSE(values[0], 0.15, 1e-9);
-    CHECK_CLOSE(values[1], 0.15, 1e-9);
+    EXPECT_NEAR(values[0], 0.15, 1e-9);
+    EXPECT_NEAR(values[1], 0.15, 1e-9);
 
     path->clear();
     free_allocation(path);
 }
 
-TEST(offsets) {
+TEST(RobustPath, offsets) {
     RobustPath* path = build_fixture_path();
     double values[2];
 
     path->offset(-0.1, true, values);
-    CHECK_CLOSE(values[0], 0, 1e-9);
-    CHECK_CLOSE(values[1], 0, 1e-9);
+    EXPECT_NEAR(values[0], 0, 1e-9);
+    EXPECT_NEAR(values[1], 0, 1e-9);
 
     path->offset(0, true, values);
-    CHECK_CLOSE(values[0], 0, 1e-9);
-    CHECK_CLOSE(values[1], 0, 1e-9);
+    EXPECT_NEAR(values[0], 0, 1e-9);
+    EXPECT_NEAR(values[1], 0, 1e-9);
 
     path->offset(0.5, true, values);
-    CHECK_CLOSE(values[0], -0.05, 1e-9);
-    CHECK_CLOSE(values[1], 0.05, 1e-9);
+    EXPECT_NEAR(values[0], -0.05, 1e-9);
+    EXPECT_NEAR(values[1], 0.05, 1e-9);
 
     path->offset(1, true, values);
-    CHECK_CLOSE(values[0], -0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0.1, 1e-9);
+    EXPECT_NEAR(values[0], -0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0.1, 1e-9);
 
     path->offset(1, false, values);
-    CHECK_CLOSE(values[0], -0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0.1, 1e-9);
+    EXPECT_NEAR(values[0], -0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0.1, 1e-9);
 
     path->offset(1.5, true, values);
-    CHECK_CLOSE(values[0], -0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0.05, 1e-9);
+    EXPECT_NEAR(values[0], -0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0.05, 1e-9);
 
     path->offset(2, true, values);
-    CHECK_CLOSE(values[0], -0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0, 1e-9);
+    EXPECT_NEAR(values[0], -0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0, 1e-9);
 
     path->offset(2, false, values);
-    CHECK_CLOSE(values[0], -0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0, 1e-9);
+    EXPECT_NEAR(values[0], -0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0, 1e-9);
 
     path->offset(2.1, true, values);
-    CHECK_CLOSE(values[0], -0.1, 1e-9);
-    CHECK_CLOSE(values[1], 0, 1e-9);
+    EXPECT_NEAR(values[0], -0.1, 1e-9);
+    EXPECT_NEAR(values[1], 0, 1e-9);
 
     path->clear();
     free_allocation(path);
 }
 
-TEST(deepcopy) {
+TEST(RobustPath, deepcopy) {
     RobustPath* path = new_robustpath(Vec2{0, 0}, 1, 2, 0, 1e-2, 1000, tag(0, 0));
     path->segment(Vec2{1, 1}, NULL, NULL, false);
 
     RobustPath* path2 = copy_path(path);
 
-    CHECK(path != path2);
-    CHECK_EQ(get_layer(path->elements[0].tag), get_layer(path2->elements[0].tag));
-    CHECK_EQ(get_type(path->elements[0].tag), get_type(path2->elements[0].tag));
-    CHECK_CLOSE(path->tolerance, path2->tolerance, 0);
-    CHECK_EQ(path->max_evals, path2->max_evals);
-    CHECK_EQ(path->simple_path, path2->simple_path);
-    CHECK(path->elements[0].end_type == path2->elements[0].end_type);
-    CHECK_EQ(path->num_elements, path2->num_elements);
-    CHECK_EQ(path->subpath_array.count, path2->subpath_array.count);
-    CHECK(path->subpath_array.items != path2->subpath_array.items);
+    EXPECT_TRUE(path != path2);
+    EXPECT_EQ(get_layer(path->elements[0].tag), get_layer(path2->elements[0].tag));
+    EXPECT_EQ(get_type(path->elements[0].tag), get_type(path2->elements[0].tag));
+    EXPECT_NEAR(path->tolerance, path2->tolerance, 0);
+    EXPECT_EQ(path->max_evals, path2->max_evals);
+    EXPECT_EQ(path->simple_path, path2->simple_path);
+    EXPECT_TRUE(path->elements[0].end_type == path2->elements[0].end_type);
+    EXPECT_EQ(path->num_elements, path2->num_elements);
+    EXPECT_EQ(path->subpath_array.count, path2->subpath_array.count);
+    EXPECT_TRUE(path->subpath_array.items != path2->subpath_array.items);
 
     path2->elements[0].tag = tag(1, 0);
-    CHECK_EQ(get_layer(path->elements[0].tag), 0);
-    CHECK_EQ(get_layer(path2->elements[0].tag), 1);
+    EXPECT_EQ(get_layer(path->elements[0].tag), 0);
+    EXPECT_EQ(get_layer(path2->elements[0].tag), 1);
 
     path->clear();
     free_allocation(path);
     path2->clear();
     free_allocation(path2);
 }
-
-TEST_MAIN("robustpath")

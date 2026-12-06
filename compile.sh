@@ -153,7 +153,7 @@ fi
 if [[ $DO_CPP_TEST -eq 1 ]]; then
     log "编译 C++ 测试并运行（ctest）"
     cmake --build "$BUILD_DIR" -j "$JOBS"
-    ctest --test-dir "$BUILD_DIR" -R "_test$" --output-on-failure
+    ctest --test-dir "$BUILD_DIR" -R "^cpp/" --output-on-failure
 fi
 
 # ---- 测试（可选） ------------------------------------------------------

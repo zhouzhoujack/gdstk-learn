@@ -13,6 +13,7 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 #ifndef GDSTK_TESTS_TEST_HELPERS_HPP
 #define GDSTK_TESTS_TEST_HELPERS_HPP
 
+#include <gtest/gtest.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -24,15 +25,43 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 #include <initializer_list>
 #include <string>
 
-#include "test_framework.hpp"
-
 #ifndef GDSTK_TESTS_DIR
 #define GDSTK_TESTS_DIR "."
 #endif
 
+// ---------------------------------------------------------------------------
+// GoogleTest layer
+//
+// Tests use the native TEST(Suite, name) and EXPECT_* macros.  The only
+// additions are the gdstk-specific predicate assertions (EXPECT_VEC2,
+// EXPECT_VEC2_NEAR, EXPECT_SAME_SHAPE) defined below.
+// ---------------------------------------------------------------------------
+
 namespace helpers {
 
 using namespace gdstk;
+
+// GoogleTest predicate assertion for Vec2 coordinates.
+inline ::testing::AssertionResult AssertVec2Near(const char* actual_expr, const char* x_expr,
+                                                 const char* y_expr, const char* tolerance_expr,
+                                                 const Vec2& actual, double x, double y,
+                                                 double tolerance) {
+    if (fabs(actual.x - x) <= tolerance && fabs(actual.y - y) <= tolerance)
+        return ::testing::AssertionSuccess();
+    return ::testing::AssertionFailure()
+           << actual_expr << " is (" << actual.x << ", " << actual.y << "), expected (" << x_expr
+           << ", " << y_expr << ") within " << tolerance_expr << " = " << tolerance;
+}
+
+inline ::testing::AssertionResult AssertVec2Near(const char* actual_expr, const char* x_expr,
+                                                 const char* y_expr, const Vec2& actual, double x,
+                                                 double y) {
+    return AssertVec2Near(actual_expr, x_expr, y_expr, "1e-9", actual, x, y, 1e-9);
+}
+
+#define EXPECT_VEC2(actual, x, y) EXPECT_PRED_FORMAT3(::helpers::AssertVec2Near, actual, x, y)
+#define EXPECT_VEC2_NEAR(actual, x, y, tolerance) \
+    EXPECT_PRED_FORMAT4(::helpers::AssertVec2Near, actual, x, y, tolerance)
 
 inline Tag tag(uint32_t layer, uint32_t type) { return make_tag(layer, type); }
 
@@ -174,22 +203,6 @@ inline void transform_cell(Cell* cell, double magnification, bool x_reflection, 
     }
 }
 
-inline void set_flexpath_tags(FlexPath* path, uint32_t first_layer, uint32_t datatype) {
-    for (uint64_t i = 0; i < path->num_elements; i++) {
-        path->elements[i].tag = tag(first_layer + (uint32_t)i, datatype);
-    }
-}
-
-inline void set_flexpath_tags(FlexPath* path, const Tag* tags) {
-    for (uint64_t i = 0; i < path->num_elements; i++) path->elements[i].tag = tags[i];
-}
-
-inline void set_robustpath_tags(RobustPath* path, uint32_t first_layer, uint32_t datatype) {
-    for (uint64_t i = 0; i < path->num_elements; i++) {
-        path->elements[i].tag = tag(first_layer + (uint32_t)i, datatype);
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Memory management
 // ---------------------------------------------------------------------------
@@ -276,9 +289,21 @@ inline bool same_shape(const Polygon* polygon, const Array<Polygon*>& shape2,
 inline void check_same_shape(const Array<Polygon*>& shape1, const Array<Polygon*>& shape2,
                              const char* file, int line, double tolerance = 3e-3) {
     if (!same_shape(shape1, shape2, tolerance)) {
-        testfw::fail(file, line, "shapes do not match");
+        ADD_FAILURE_AT(file, line) << "shapes do not match";
     }
 }
+
+// GoogleTest predicate assertion comparing two shapes.
+inline ::testing::AssertionResult AssertSameShape(const char* shape1_expr, const char* shape2_expr,
+                                                  const Array<Polygon*>& shape1,
+                                                  const Array<Polygon*>& shape2) {
+    if (same_shape(shape1, shape2)) return ::testing::AssertionSuccess();
+    return ::testing::AssertionFailure()
+           << shape1_expr << " and " << shape2_expr << " do not represent the same geometry";
+}
+
+#define EXPECT_SAME_SHAPE(actual, expected) \
+    EXPECT_PRED_FORMAT2(::helpers::AssertSameShape, actual, expected)
 
 // Checks whether a repetition describes the grid v1 x v2 (rectangular
 // repetitions store the axes as a spacing vector).
@@ -331,7 +356,7 @@ inline Library& proof_library() {
 
 inline Cell* proof_cell(const char* name) {
     Cell* cell = proof_library().get_cell(name);
-    CHECK(cell != NULL);
+    EXPECT_TRUE(cell != NULL);
     return cell;
 }
 
@@ -341,9 +366,11 @@ inline Cell* proof_cell(const char* name) {
 
 inline std::string temp_path(const char* suffix) {
     static uint64_t counter = 0;
+    const ::testing::TestInfo* info = ::testing::UnitTest::GetInstance()->current_test_info();
+    const char* name = info ? info->name() : "test";
     char buffer[256];
-    snprintf(buffer, sizeof(buffer), "gdstk_cpp_%s_%" PRIu64 "_%" PRIu64 "%s",
-             testfw::suite_name().c_str(), (uint64_t)time(NULL), counter++, suffix);
+    snprintf(buffer, sizeof(buffer), "gdstk_cpp_%s_%" PRIu64 "_%" PRIu64 "%s", name,
+             (uint64_t)time(NULL), counter++, suffix);
     return std::string(buffer);
 }
 

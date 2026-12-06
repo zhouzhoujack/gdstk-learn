@@ -60,63 +60,63 @@ Library make_library(const char* name) {
 
 }  // namespace
 
-TEST(layernames_roundtrip) {
+TEST(OasLayerNames, layernames_roundtrip) {
     Library library = make_library("test_layernames");
     add_layer_name(library, LayerNameType::DATA, "METAL1", 1, 0);
     add_layer_name(library, LayerNameType::TEXT, "METAL1_TEXT", 1, 0);
     add_layer_name(library, LayerNameType::DATA, "VIA1", 2, 0);
     add_layer_name(library, LayerNameType::TEXT, "drawing", 2, 0);
-    CHECK_EQ(library.layer_names.count, (uint64_t)4);
+    EXPECT_EQ(library.layer_names.count, (uint64_t)4);
 
     const std::string filename = temp_path(".oas");
-    CHECK(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
-    CHECK(file_exists(filename));
+    EXPECT_TRUE(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
+    EXPECT_TRUE(file_exists(filename));
 
     Library read_back = read_oas(filename.c_str());
-    CHECK_EQ(read_back.layer_names.count, (uint64_t)4);
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::DATA, "METAL1", 1, 0));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "METAL1_TEXT", 1, 0));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::DATA, "VIA1", 2, 0));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "drawing", 2, 0));
+    EXPECT_EQ(read_back.layer_names.count, (uint64_t)4);
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::DATA, "METAL1", 1, 0));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "METAL1_TEXT", 1, 0));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::DATA, "VIA1", 2, 0));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "drawing", 2, 0));
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
 
-TEST(layernames_empty) {
+TEST(OasLayerNames, layernames_empty) {
     Library library = make_library("empty_test");
-    CHECK_EQ(library.layer_names.count, (uint64_t)0);
+    EXPECT_EQ(library.layer_names.count, (uint64_t)0);
 
     const std::string filename = temp_path(".oas");
-    CHECK(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
 
     Library read_back = read_oas(filename.c_str());
-    CHECK_EQ(read_back.layer_names.count, (uint64_t)0);
+    EXPECT_EQ(read_back.layer_names.count, (uint64_t)0);
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
 
-TEST(layernames_single_name) {
+TEST(OasLayerNames, layernames_single_name) {
     Library library = make_library("single_test");
     // Only a data name (no text name).
     add_layer_name(library, LayerNameType::DATA, "DATA_LAYER", 1, 0);
 
     const std::string filename = temp_path(".oas");
-    CHECK(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
 
     Library read_back = read_oas(filename.c_str());
-    CHECK_EQ(read_back.layer_names.count, (uint64_t)1);
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::DATA, "DATA_LAYER", 1, 0));
+    EXPECT_EQ(read_back.layer_names.count, (uint64_t)1);
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::DATA, "DATA_LAYER", 1, 0));
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
 
-TEST(layernames_multiple_layers) {
+TEST(OasLayerNames, layernames_multiple_layers) {
     Library library = make_library("multi_test");
     add_layer_name(library, LayerNameType::DATA, "METAL1", 1, 0);
     add_layer_name(library, LayerNameType::TEXT, "M1_TEXT", 1, 0);
@@ -125,24 +125,22 @@ TEST(layernames_multiple_layers) {
     add_layer_name(library, LayerNameType::TEXT, "M2_TEXT", 3, 1);
     add_layer_name(library, LayerNameType::DATA, "CUSTOM", 10, 5);
     add_layer_name(library, LayerNameType::TEXT, "CUSTOM_TXT", 10, 5);
-    CHECK_EQ(library.layer_names.count, (uint64_t)7);
+    EXPECT_EQ(library.layer_names.count, (uint64_t)7);
 
     const std::string filename = temp_path(".oas");
-    CHECK(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_oas(filename.c_str(), 0, 6, 0) == ErrorCode::NoError);
 
     Library read_back = read_oas(filename.c_str());
-    CHECK_EQ(read_back.layer_names.count, (uint64_t)7);
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::DATA, "METAL1", 1, 0));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "M1_TEXT", 1, 0));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::DATA, "VIA1", 2, 0));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::DATA, "METAL2", 3, 1));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "M2_TEXT", 3, 1));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::DATA, "CUSTOM", 10, 5));
-    CHECK(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "CUSTOM_TXT", 10, 5));
+    EXPECT_EQ(read_back.layer_names.count, (uint64_t)7);
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::DATA, "METAL1", 1, 0));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "M1_TEXT", 1, 0));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::DATA, "VIA1", 2, 0));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::DATA, "METAL2", 3, 1));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "M2_TEXT", 3, 1));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::DATA, "CUSTOM", 10, 5));
+    EXPECT_TRUE(has_layer_name(read_back.layer_names, LayerNameType::TEXT, "CUSTOM_TXT", 10, 5));
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
-
-TEST_MAIN("oas_layernames")

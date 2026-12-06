@@ -86,33 +86,32 @@ std::vector<std::string> property_names(Property* properties) {
 void check_string_value(const PropertyValue* value, const char* expected, uint64_t count,
                         const char* file, int line) {
     if (value == NULL) {
-        testfw::fail(file, line, "expected a property value, got NULL");
+        ADD_FAILURE_AT(file, line) << "expected a property value, got NULL";
         return;
     }
     if (value->type != PropertyType::String) {
-        testfw::fail(file, line, "expected a string property value");
+        ADD_FAILURE_AT(file, line) << "expected a string property value";
         return;
     }
     if (value->count != count || memcmp(value->bytes, expected, count) != 0) {
-        testfw::fail(file, line,
-                     std::string("string value mismatch, expected \"") + expected + "\"");
+        ADD_FAILURE_AT(file, line) << "string value mismatch, expected \"" << expected << "\"";
     }
 }
 
-#define CHECK_STRING_VALUE(value, expected, count) \
+#define EXPECT_STRING_VALUE(value, expected, count) \
     check_string_value((value), (expected), (count), __FILE__, __LINE__)
 
 void test_gds_properties(Property*& properties) {
-    CHECK(get_gds_property(properties, 12) == NULL);
-    CHECK(!remove_gds_property(properties, 12));
+    EXPECT_TRUE(get_gds_property(properties, 12) == NULL);
+    EXPECT_TRUE(!remove_gds_property(properties, 12));
 
     const char* text = "Property text";
     set_gds_property(properties, 13, text, strlen(text));
-    CHECK(get_gds_property(properties, 12) == NULL);
-    CHECK_STRING_VALUE(get_gds_property(properties, 13), text, strlen(text));
+    EXPECT_TRUE(get_gds_property(properties, 12) == NULL);
+    EXPECT_STRING_VALUE(get_gds_property(properties, 13), text, strlen(text));
 
-    CHECK(remove_gds_property(properties, 13));
-    CHECK(get_gds_property(properties, 13) == NULL);
+    EXPECT_TRUE(remove_gds_property(properties, 13));
+    EXPECT_TRUE(get_gds_property(properties, 13) == NULL);
 
     const char* second = "Second text";
     const char* third = "Third text";
@@ -120,22 +119,22 @@ void test_gds_properties(Property*& properties) {
     set_gds_property(properties, 13, second, strlen(second));
     set_gds_property(properties, 13, third, strlen(third));
     set_gds_property(properties, 14, fourth, strlen(fourth));
-    CHECK_STRING_VALUE(get_gds_property(properties, 13), third, strlen(third));
+    EXPECT_STRING_VALUE(get_gds_property(properties, 13), third, strlen(third));
 
     // The most recently created GDS property is the first in the list.
     const std::vector<std::string> names = property_names(properties);
-    CHECK_EQ((int)names.size(), 2);
+    EXPECT_EQ((int)names.size(), 2);
     if (names.size() == 2) {
-        CHECK_STR_EQ(names[0].c_str(), "S_GDS_PROPERTY");
-        CHECK_STR_EQ(names[1].c_str(), "S_GDS_PROPERTY");
-        CHECK_STRING_VALUE(get_gds_property(properties, 14), fourth, strlen(fourth));
-        CHECK_STRING_VALUE(get_gds_property(properties, 13), third, strlen(third));
+        EXPECT_STREQ(names[0].c_str(), "S_GDS_PROPERTY");
+        EXPECT_STREQ(names[1].c_str(), "S_GDS_PROPERTY");
+        EXPECT_STRING_VALUE(get_gds_property(properties, 14), fourth, strlen(fourth));
+        EXPECT_STRING_VALUE(get_gds_property(properties, 13), third, strlen(third));
     }
 }
 
 void test_properties(Property*& properties) {
-    CHECK(properties == NULL);
-    CHECK(get_property(properties, "None") == NULL);
+    EXPECT_TRUE(properties == NULL);
+    EXPECT_TRUE(get_property(properties, "None") == NULL);
 
     set_property(properties, "FIRST", (uint64_t)1, true);
     set_property(properties, "SECOND", 2.0, true);
@@ -153,55 +152,61 @@ void test_properties(Property*& properties) {
     set_property(properties, "FIRST", (int64_t)-1, true);
 
     const PropertyValue* first = get_property(properties, "FIRST");
-    CHECK(first != NULL);
+    EXPECT_TRUE(first != NULL);
     if (first) {
-        CHECK(first->type == PropertyType::Integer);
-        CHECK_EQ(first->integer, (int64_t)-1);
-        CHECK(first->next == NULL);
+        EXPECT_TRUE(first->type == PropertyType::Integer);
+        EXPECT_EQ(first->integer, (int64_t)-1);
+        EXPECT_TRUE(first->next == NULL);
     }
 
-    CHECK_EQ(remove_property(properties, "THIRD", false), (uint64_t)1);
-    CHECK(get_property(properties, "THIRD") == NULL);
+    EXPECT_EQ(remove_property(properties, "THIRD", false), (uint64_t)1);
+    EXPECT_TRUE(get_property(properties, "THIRD") == NULL);
 
     const std::vector<std::string> names = property_names(properties);
-    CHECK_EQ((int)names.size(), 4);
+    EXPECT_EQ((int)names.size(), 4);
     if (names.size() == 4) {
-        CHECK_STR_EQ(names[0].c_str(), "FIRST");
-        CHECK_STR_EQ(names[1].c_str(), "FOURTH");
-        CHECK_STR_EQ(names[2].c_str(), "SECOND");
-        CHECK_STR_EQ(names[3].c_str(), "FIRST");
+        EXPECT_STREQ(names[0].c_str(), "FIRST");
+        EXPECT_STREQ(names[1].c_str(), "FOURTH");
+        EXPECT_STREQ(names[2].c_str(), "SECOND");
+        EXPECT_STREQ(names[3].c_str(), "FIRST");
     }
 
     // FOURTH holds all of its values, in insertion order.
     Property* fourth_property = properties;
     while (fourth_property && strcmp(fourth_property->name, "FOURTH") != 0)
         fourth_property = fourth_property->next;
-    CHECK(fourth_property != NULL);
+    EXPECT_TRUE(fourth_property != NULL);
     if (fourth_property) {
         const PropertyValue* value = fourth_property->value;
-        CHECK(value && value->type == PropertyType::UnsignedInteger);
-        if (value) CHECK_EQ(value->unsigned_integer, (uint64_t)1);
+        EXPECT_TRUE(value && value->type == PropertyType::UnsignedInteger);
+        if (value) {
+            EXPECT_EQ(value->unsigned_integer, (uint64_t)1);
+        }
         value = value ? value->next : NULL;
-        CHECK(value && value->type == PropertyType::Real);
-        if (value) CHECK_CLOSE(value->real, 2.0, 1e-15);
+        EXPECT_TRUE(value && value->type == PropertyType::Real);
+        if (value) {
+            EXPECT_NEAR(value->real, 2.0, 1e-15);
+        }
         value = value ? value->next : NULL;
-        CHECK(value && value->type == PropertyType::Integer);
-        if (value) CHECK_EQ(value->integer, (int64_t)-3);
+        EXPECT_TRUE(value && value->type == PropertyType::Integer);
+        if (value) {
+            EXPECT_EQ(value->integer, (int64_t)-3);
+        }
         value = value ? value->next : NULL;
-        CHECK_STRING_VALUE(value, "FO", 2);
+        EXPECT_STRING_VALUE(value, "FO", 2);
         value = value ? value->next : NULL;
-        CHECK_STRING_VALUE(value, (const char*)raw, sizeof(raw));
+        EXPECT_STRING_VALUE(value, (const char*)raw, sizeof(raw));
     }
 
     // Adding a value to an existing property prepends it to the value list.
     set_property(properties, "SECOND", (int64_t)7, false);
     const PropertyValue* second = get_property(properties, "SECOND");
-    CHECK(second != NULL);
+    EXPECT_TRUE(second != NULL);
     if (second) {
-        CHECK(second->type == PropertyType::Integer);
-        CHECK_EQ(second->integer, (int64_t)7);
-        CHECK(second->next != NULL);
-        CHECK(second->next->type == PropertyType::Real);
+        EXPECT_TRUE(second->type == PropertyType::Integer);
+        EXPECT_EQ(second->integer, (int64_t)7);
+        EXPECT_TRUE(second->next != NULL);
+        EXPECT_TRUE(second->next->type == PropertyType::Real);
     }
 }
 
@@ -211,45 +216,45 @@ void test_delete_gds_property(Property*& properties) {
     set_gds_property(properties, 102, "quux", 4);
 
     std::vector<std::string> names = property_names(properties);
-    CHECK_EQ((int)names.size(), 3);
+    EXPECT_EQ((int)names.size(), 3);
 
-    CHECK(remove_gds_property(properties, 102));
-    CHECK(get_gds_property(properties, 100) != NULL);
-    CHECK_STRING_VALUE(get_gds_property(properties, 100), "ba\0r", 4);
-    CHECK_STRING_VALUE(get_gds_property(properties, 101), "baz", 3);
-    CHECK(get_gds_property(properties, 102) == NULL);
-    CHECK_EQ((int)property_names(properties).size(), 2);
-
-    properties_clear(properties);
-
-    set_gds_property(properties, 100, "ba\0r", 4);
-    set_gds_property(properties, 101, "baz", 3);
-    set_gds_property(properties, 102, "quux", 4);
-    CHECK(remove_gds_property(properties, 101));
-    CHECK(get_gds_property(properties, 101) == NULL);
-    CHECK_STRING_VALUE(get_gds_property(properties, 100), "ba\0r", 4);
-    CHECK_STRING_VALUE(get_gds_property(properties, 102), "quux", 4);
-    CHECK_EQ((int)property_names(properties).size(), 2);
+    EXPECT_TRUE(remove_gds_property(properties, 102));
+    EXPECT_TRUE(get_gds_property(properties, 100) != NULL);
+    EXPECT_STRING_VALUE(get_gds_property(properties, 100), "ba\0r", 4);
+    EXPECT_STRING_VALUE(get_gds_property(properties, 101), "baz", 3);
+    EXPECT_TRUE(get_gds_property(properties, 102) == NULL);
+    EXPECT_EQ((int)property_names(properties).size(), 2);
 
     properties_clear(properties);
 
     set_gds_property(properties, 100, "ba\0r", 4);
     set_gds_property(properties, 101, "baz", 3);
     set_gds_property(properties, 102, "quux", 4);
-    CHECK(remove_gds_property(properties, 100));
-    CHECK(get_gds_property(properties, 100) == NULL);
-    CHECK_STRING_VALUE(get_gds_property(properties, 101), "baz", 3);
-    CHECK_STRING_VALUE(get_gds_property(properties, 102), "quux", 4);
-    CHECK_EQ((int)property_names(properties).size(), 2);
+    EXPECT_TRUE(remove_gds_property(properties, 101));
+    EXPECT_TRUE(get_gds_property(properties, 101) == NULL);
+    EXPECT_STRING_VALUE(get_gds_property(properties, 100), "ba\0r", 4);
+    EXPECT_STRING_VALUE(get_gds_property(properties, 102), "quux", 4);
+    EXPECT_EQ((int)property_names(properties).size(), 2);
+
+    properties_clear(properties);
+
+    set_gds_property(properties, 100, "ba\0r", 4);
+    set_gds_property(properties, 101, "baz", 3);
+    set_gds_property(properties, 102, "quux", 4);
+    EXPECT_TRUE(remove_gds_property(properties, 100));
+    EXPECT_TRUE(get_gds_property(properties, 100) == NULL);
+    EXPECT_STRING_VALUE(get_gds_property(properties, 101), "baz", 3);
+    EXPECT_STRING_VALUE(get_gds_property(properties, 102), "quux", 4);
+    EXPECT_EQ((int)property_names(properties).size(), 2);
 }
 
 }  // namespace
 
-TEST(gds_properties) {
+TEST(Property, gds_properties) {
     Polygon* polygon = (Polygon*)allocate_clear(sizeof(Polygon));
     polygon->point_array = make_array<Vec2>({{-1, 0}, {0, -2}, {3, 0}, {0, 4}});
     test_gds_properties(polygon->properties);
-    CHECK_EQ((int)property_names(polygon->properties).size(), 2);
+    EXPECT_EQ((int)property_names(polygon->properties).size(), 2);
     polygon->clear();
     free_allocation(polygon);
 
@@ -277,7 +282,7 @@ TEST(gds_properties) {
     free_allocation(reference);
 }
 
-TEST(properties) {
+TEST(Property, properties) {
     Polygon* polygon = (Polygon*)allocate_clear(sizeof(Polygon));
     polygon->point_array = make_array<Vec2>({{-1, 0}, {0, -2}, {3, 0}, {0, 4}});
     test_properties(polygon->properties);
@@ -317,7 +322,7 @@ TEST(properties) {
     library.clear();
 }
 
-TEST(delete_gds_property) {
+TEST(Property, delete_gds_property) {
     FlexPath* flexpath = new_flexpath(Vec2{0, 0}, 1, 2, 0, 1e-2, tag(0, 0));
     test_delete_gds_property(flexpath->properties);
     flexpath->clear();
@@ -346,5 +351,3 @@ TEST(delete_gds_property) {
     robustpath->clear();
     free_allocation(robustpath);
 }
-
-TEST_MAIN("property")

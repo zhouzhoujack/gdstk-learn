@@ -1,3 +1,11 @@
+# Shared toolchain: adds GTest_ROOT / CMAKE_PREFIX_PATH so find_package(GTest)
+# resolves the bundled GoogleTest.
+include("/home/hz/toolchain/cmake/toolchain.cmake")
+
+find_package(GTest REQUIRED)
+
+include(GoogleTest)
+
 set(ALL_CPP_TESTS
     cell_test
     curve_test
@@ -13,10 +21,12 @@ set(ALL_CPP_TESTS
 
 foreach(TEST ${ALL_CPP_TESTS})
     add_executable(${TEST} "${TEST}.cpp")
-    target_compile_features(${TEST} PRIVATE cxx_std_11)
-    target_link_libraries(${TEST} PRIVATE gdstk)
+    # GoogleTest 1.17 requires C++17 (the library itself stays at C++11).
+    target_compile_features(${TEST} PRIVATE cxx_std_17)
+    target_link_libraries(${TEST} PRIVATE gdstk GTest::gtest_main)
     # Proof data (proof_lib.gds, min_length_path.oas) stays in tests/.
     target_compile_definitions(${TEST} PRIVATE
         GDSTK_TESTS_DIR="${PROJECT_SOURCE_DIR}/tests")
-    add_test(NAME ${TEST} COMMAND ${TEST})
+    # One CTest entry per GoogleTest case, named cpp/<Suite>.<case>.
+    gtest_discover_tests(${TEST} TEST_PREFIX "cpp/" DISCOVERY_TIMEOUT 30)
 endforeach()

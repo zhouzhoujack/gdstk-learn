@@ -14,7 +14,7 @@ LICENSE file or <http://www.boost.org/LICENSE_1_0.txt>
 using namespace gdstk;
 using namespace helpers;
 
-TEST(inside) {
+TEST(Functions, inside) {
     Polygon ring = ellipse(Vec2{0, 0}, 1, 1, 0.5, 0.5, 0, 2 * M_PI, 1e-3, tag(0, 0));
     Polygon circle = ellipse(Vec2{0, 0}, 0.5, 0.5, 0, 0, 0, 2 * M_PI, 1e-3, tag(0, 0));
 
@@ -32,14 +32,14 @@ TEST(inside) {
     const Array<Vec2> points = {count, count, (Vec2*)point_list};
 
     for (uint64_t i = 0; i < count; i++) {
-        CHECK_EQ(ring.contain(point_list[i]), truth_ring[i]);
+        EXPECT_EQ(ring.contain(point_list[i]), truth_ring[i]);
     }
-    CHECK_EQ(ring.contain_all(points),
-             truth_ring[0] && truth_ring[1] && truth_ring[2] && truth_ring[3] && truth_ring[4]);
-    CHECK_EQ(ring.contain_any(points),
-             truth_ring[0] || truth_ring[1] || truth_ring[2] || truth_ring[3] || truth_ring[4]);
+    EXPECT_EQ(ring.contain_all(points),
+              truth_ring[0] && truth_ring[1] && truth_ring[2] && truth_ring[3] && truth_ring[4]);
+    EXPECT_EQ(ring.contain_any(points),
+              truth_ring[0] || truth_ring[1] || truth_ring[2] || truth_ring[3] || truth_ring[4]);
     for (uint64_t i = 0; i < count; i++) {
-        CHECK_EQ(circle.contain(point_list[i]), truth_circle[i]);
+        EXPECT_EQ(circle.contain(point_list[i]), truth_circle[i]);
     }
 
     Array<Polygon*> shapes = {};
@@ -52,19 +52,19 @@ TEST(inside) {
     bool any = false;
     for (uint64_t i = 0; i < count; i++) {
         const bool expected = truth_ring[i] || truth_circle[i];
-        CHECK_EQ(result[i], expected);
+        EXPECT_EQ(result[i], expected);
         all = all && expected;
         any = any || expected;
     }
-    CHECK_EQ(all_inside(points, shapes), all);
-    CHECK_EQ(any_inside(points, shapes), any);
+    EXPECT_EQ(all_inside(points, shapes), all);
+    EXPECT_EQ(any_inside(points, shapes), any);
 
     shapes.clear();
     ring.clear();
     circle.clear();
 }
 
-TEST(inside_polygons) {
+TEST(Functions, inside_polygons) {
     Polygon rect1 = rectangle(Vec2{0, 0}, Vec2{10, 10}, tag(0, 0));
     Polygon rect2 = rectangle(Vec2{10, 0}, Vec2{20, 10}, tag(0, 0));
     Array<Polygon*> polygons = {};
@@ -87,13 +87,11 @@ TEST(inside_polygons) {
 
     for (uint64_t i = 0; i < COUNT(cases); i++) {
         const Array<Vec2> points = {cases[i].count, cases[i].count, (Vec2*)cases[i].points};
-        CHECK_EQ(any_inside(points, polygons), cases[i].any);
-        CHECK_EQ(all_inside(points, polygons), cases[i].all);
+        EXPECT_EQ(any_inside(points, polygons), cases[i].any);
+        EXPECT_EQ(all_inside(points, polygons), cases[i].all);
     }
 
     polygons.clear();
     rect1.clear();
     rect2.clear();
 }
-
-TEST_MAIN("functions")

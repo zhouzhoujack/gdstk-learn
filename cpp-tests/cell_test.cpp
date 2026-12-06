@@ -80,7 +80,7 @@ void free_tree(Tree& tree) {
 
 }  // namespace
 
-TEST(add_element) {
+TEST(Cell, add_element) {
     Polygon p = {};
     p.point_array = make_array<Vec2>({{0, 0}, {1, 0}, {0, 1}});
     Label l = {};
@@ -91,11 +91,11 @@ TEST(add_element) {
     cell->label_array.append(&l);
     cell->polygon_array.append(&p);
 
-    CHECK_EQ(cell->polygon_array.count, (uint64_t)2);
-    CHECK(cell->polygon_array[0] == &p);
-    CHECK(cell->polygon_array[1] == &p);
-    CHECK_EQ(cell->label_array.count, (uint64_t)1);
-    CHECK(cell->label_array[0] == &l);
+    EXPECT_EQ(cell->polygon_array.count, (uint64_t)2);
+    EXPECT_TRUE(cell->polygon_array[0] == &p);
+    EXPECT_TRUE(cell->polygon_array[1] == &p);
+    EXPECT_EQ(cell->label_array.count, (uint64_t)1);
+    EXPECT_TRUE(cell->label_array[0] == &l);
 
     cell->polygon_array.clear();
     cell->label_array.clear();
@@ -105,7 +105,7 @@ TEST(add_element) {
     free_allocation(cell);
 }
 
-TEST(copy) {
+TEST(Cell, copy) {
     Polygon* p = (Polygon*)allocate_clear(sizeof(Polygon));
     *p = rectangle(Vec2{0, 0}, Vec2{1, 1}, tag(0, 0));
     Label* lbl = (Label*)allocate_clear(sizeof(Label));
@@ -125,32 +125,32 @@ TEST(copy) {
 
     Cell shallow = {};
     shallow.copy_from(*cell, "copy_0", false);
-    CHECK_EQ(shallow.polygon_array.count, cell->polygon_array.count);
-    CHECK(shallow.polygon_array[0] == p);
-    CHECK_EQ(shallow.label_array.count, cell->label_array.count);
-    CHECK(shallow.label_array[0] == lbl);
-    CHECK_EQ(shallow.reference_array.count, cell->reference_array.count);
-    CHECK(shallow.reference_array[0] == ref);
+    EXPECT_EQ(shallow.polygon_array.count, cell->polygon_array.count);
+    EXPECT_TRUE(shallow.polygon_array[0] == p);
+    EXPECT_EQ(shallow.label_array.count, cell->label_array.count);
+    EXPECT_TRUE(shallow.label_array[0] == lbl);
+    EXPECT_EQ(shallow.reference_array.count, cell->reference_array.count);
+    EXPECT_TRUE(shallow.reference_array[0] == ref);
 
     Cell deep = {};
     deep.copy_from(*cell, "copy_1", true);
-    CHECK_EQ(deep.polygon_array.count, cell->polygon_array.count);
-    CHECK(deep.polygon_array[0] != p);
-    CHECK_EQ(deep.label_array.count, cell->label_array.count);
-    CHECK(deep.label_array[0] != lbl);
-    CHECK_EQ(deep.reference_array.count, cell->reference_array.count);
-    CHECK(deep.reference_array[0] != ref);
-    CHECK(deep.reference_array[0]->cell == ref->cell);
+    EXPECT_EQ(deep.polygon_array.count, cell->polygon_array.count);
+    EXPECT_TRUE(deep.polygon_array[0] != p);
+    EXPECT_EQ(deep.label_array.count, cell->label_array.count);
+    EXPECT_TRUE(deep.label_array[0] != lbl);
+    EXPECT_EQ(deep.reference_array.count, cell->reference_array.count);
+    EXPECT_TRUE(deep.reference_array[0] != ref);
+    EXPECT_TRUE(deep.reference_array[0]->cell == ref->cell);
 
     shallow.clear();  // Does not own its elements.
     deep.free_all();
-    CHECK_EQ(deep.polygon_array.count, (uint64_t)0);
+    EXPECT_EQ(deep.polygon_array.count, (uint64_t)0);
 
     free_cell(ref_cell);
     free_cell(cell);
 }
 
-TEST(copy_transform) {
+TEST(Cell, copy_transform) {
     Cell* ref_cell1 = new_cell("Reference 1");
     Array<Polygon*> text_polygons = {};
     text("F.", 10, Vec2{0, 0}, false, tag(0, 0), text_polygons);
@@ -240,8 +240,8 @@ TEST(copy_transform) {
     add_path_polygons(&cell_copy);
 
     Cell* proof = proof_cell("Cell.copy");
-    CHECK_EQ(cell_copy.polygon_array.count, proof->polygon_array.count);
-    CHECK_SAME_SHAPE(cell_copy.polygon_array, proof->polygon_array);
+    EXPECT_EQ(cell_copy.polygon_array.count, proof->polygon_array.count);
+    EXPECT_SAME_SHAPE(cell_copy.polygon_array, proof->polygon_array);
 
     cell_copy.free_all();
     free_cell(cell);
@@ -249,24 +249,24 @@ TEST(copy_transform) {
     free_cell(ref_cell1);
 }
 
-TEST(remove) {
+TEST(Cell, remove) {
     Tree tree = make_tree();
     Polygon* p1 = tree.c1->polygon_array[0];
     Label* l1 = tree.c1->label_array[0];
 
-    CHECK(tree.c1->polygon_array.remove_item(p1));
-    CHECK_EQ(tree.c1->polygon_array.count, (uint64_t)0);
-    CHECK_EQ(tree.c1->label_array.count, (uint64_t)1);
+    EXPECT_TRUE(tree.c1->polygon_array.remove_item(p1));
+    EXPECT_EQ(tree.c1->polygon_array.count, (uint64_t)0);
+    EXPECT_EQ(tree.c1->label_array.count, (uint64_t)1);
 
-    CHECK(!tree.c1->polygon_array.remove_item(p1));
-    CHECK(tree.c1->label_array.remove_item(l1));
-    CHECK_EQ(tree.c1->polygon_array.count, (uint64_t)0);
-    CHECK_EQ(tree.c1->label_array.count, (uint64_t)0);
+    EXPECT_TRUE(!tree.c1->polygon_array.remove_item(p1));
+    EXPECT_TRUE(tree.c1->label_array.remove_item(l1));
+    EXPECT_EQ(tree.c1->polygon_array.count, (uint64_t)0);
+    EXPECT_EQ(tree.c1->label_array.count, (uint64_t)0);
 
     free_tree(tree);
 }
 
-TEST(remap) {
+TEST(Cell, remap) {
     Tree tree = make_tree();
 
     TagMap map = {};
@@ -275,70 +275,70 @@ TEST(remap) {
 
     tree.c2->remap_tags(map);
 
-    CHECK_EQ(get_layer(tree.c1->label_array[0]->tag), 11);
-    CHECK_EQ(get_type(tree.c1->label_array[0]->tag), 0);
-    CHECK_EQ(get_layer(tree.c1->polygon_array[0]->tag), 0);
-    CHECK_EQ(get_type(tree.c1->polygon_array[0]->tag), 0);
-    CHECK_EQ(get_layer(tree.c2->label_array[0]->tag), 0);
-    CHECK_EQ(get_type(tree.c2->label_array[0]->tag), 12);
-    CHECK_EQ(get_layer(tree.c2->polygon_array[0]->tag), 1);
-    CHECK_EQ(get_type(tree.c2->polygon_array[0]->tag), 1);
+    EXPECT_EQ(get_layer(tree.c1->label_array[0]->tag), 11);
+    EXPECT_EQ(get_type(tree.c1->label_array[0]->tag), 0);
+    EXPECT_EQ(get_layer(tree.c1->polygon_array[0]->tag), 0);
+    EXPECT_EQ(get_type(tree.c1->polygon_array[0]->tag), 0);
+    EXPECT_EQ(get_layer(tree.c2->label_array[0]->tag), 0);
+    EXPECT_EQ(get_type(tree.c2->label_array[0]->tag), 12);
+    EXPECT_EQ(get_layer(tree.c2->polygon_array[0]->tag), 1);
+    EXPECT_EQ(get_type(tree.c2->polygon_array[0]->tag), 1);
 
     tree.c1->remap_tags(map);
-    CHECK_EQ(get_layer(tree.c1->label_array[0]->tag), 11);
-    CHECK_EQ(get_type(tree.c1->label_array[0]->tag), 0);
-    CHECK_EQ(get_layer(tree.c1->polygon_array[0]->tag), 10);
-    CHECK_EQ(get_type(tree.c1->polygon_array[0]->tag), 10);
+    EXPECT_EQ(get_layer(tree.c1->label_array[0]->tag), 11);
+    EXPECT_EQ(get_type(tree.c1->label_array[0]->tag), 0);
+    EXPECT_EQ(get_layer(tree.c1->polygon_array[0]->tag), 10);
+    EXPECT_EQ(get_type(tree.c1->polygon_array[0]->tag), 10);
 
     map.clear();
     free_tree(tree);
 }
 
-TEST(flatten) {
+TEST(Cell, flatten) {
     Tree tree = make_tree();
     Array<Reference*> removed = {};
     tree.c3->flatten(true, removed);
     free_reference_array(removed);
 
-    CHECK_EQ(tree.c3->polygon_array.count, (uint64_t)12);
+    EXPECT_EQ(tree.c3->polygon_array.count, (uint64_t)12);
     for (uint64_t i = 0; i < tree.c3->polygon_array.count; i++) {
         const Tag tag_ = tree.c3->polygon_array[i]->tag;
-        CHECK(get_layer(tag_) == 0 || get_layer(tag_) == 1);
-        CHECK_EQ(get_layer(tag_), get_type(tag_));
+        EXPECT_TRUE(get_layer(tag_) == 0 || get_layer(tag_) == 1);
+        EXPECT_EQ(get_layer(tag_), get_type(tag_));
     }
-    CHECK_EQ(tree.c3->label_array.count, (uint64_t)12);
+    EXPECT_EQ(tree.c3->label_array.count, (uint64_t)12);
 
     free_tree(tree);
 }
 
-TEST(bb) {
+TEST(Cell, bb) {
     Tree tree = make_tree();
     Vec2 min, max;
 
     tree.c3->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, 0, 0, 1e-9);
-    CHECK_VEC2_CLOSE(max, 8, 4, 1e-9);
+    EXPECT_VEC2_NEAR(min, 0, 0, 1e-9);
+    EXPECT_VEC2_NEAR(max, 8, 4, 1e-9);
 
     Polygon p2 = {};
     p2.tag = tag(2, 2);
     p2.point_array = make_array<Vec2>({{-1, 2}, {-1, 1}, {0, 2}});
     add_polygon(tree.c2, p2);
     tree.c3->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -1, 0, 1e-9);
-    CHECK_VEC2_CLOSE(max, 8, 5, 1e-9);
+    EXPECT_VEC2_NEAR(min, -1, 0, 1e-9);
+    EXPECT_VEC2_NEAR(max, 8, 5, 1e-9);
 
     Polygon p1 = {};
     p1.tag = tag(3, 3);
     p1.point_array = make_array<Vec2>({{0, 3}, {0, 2}, {1, 3}});
     add_polygon(tree.c1, p1);
     tree.c3->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -1, 0, 1e-9);
-    CHECK_VEC2_CLOSE(max, 8, 6, 1e-9);
+    EXPECT_VEC2_NEAR(min, -1, 0, 1e-9);
+    EXPECT_VEC2_NEAR(max, 8, 6, 1e-9);
 
     free_tree(tree);
 }
 
-TEST(bb_label_repetition) {
+TEST(Cell, bb_label_repetition) {
     Label* label = (Label*)allocate_clear(sizeof(Label));
     label->init("label");
     label->origin = Vec2{1, 2};
@@ -349,8 +349,8 @@ TEST(bb_label_repetition) {
     cell_a->label_array.append(label);
     Vec2 min, max;
     cell_a->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -1, 2, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 2, 1e-9);
+    EXPECT_VEC2_NEAR(min, -1, 2, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 2, 1e-9);
 
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell_a);
@@ -360,21 +360,21 @@ TEST(bb_label_repetition) {
     Cell* cell_b = new_cell("B");
     cell_b->reference_array.append(ref);
     cell_b->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -1, -2, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 4, 1e-9);
+    EXPECT_VEC2_NEAR(min, -1, -2, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 4, 1e-9);
 
     ref->rotation = 0.25 * M_PI;
     Vec2 a = cplx_mul(Vec2{-1, 2}, cplx_from_angle(0.25 * M_PI));
     Vec2 b = cplx_mul(Vec2{4, 2}, cplx_from_angle(0.25 * M_PI));
     cell_b->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, a.x, a.y - 4, 1e-9);
-    CHECK_VEC2_CLOSE(max, b.x, b.y + 2, 1e-9);
+    EXPECT_VEC2_NEAR(min, a.x, a.y - 4, 1e-9);
+    EXPECT_VEC2_NEAR(max, b.x, b.y + 2, 1e-9);
 
     free_cell(cell_b);
     free_cell(cell_a);
 }
 
-TEST(bb_polygon_repetition) {
+TEST(Cell, bb_polygon_repetition) {
     Polygon* polygon = (Polygon*)allocate_clear(sizeof(Polygon));
     *polygon = rectangle(Vec2{0, 0}, Vec2{1, 1}, tag(0, 0));
     polygon->repetition.type = RepetitionType::ExplicitX;
@@ -384,8 +384,8 @@ TEST(bb_polygon_repetition) {
     cell_c->polygon_array.append(polygon);
     Vec2 min, max;
     cell_c->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -2, 0, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 1, 1e-9);
+    EXPECT_VEC2_NEAR(min, -2, 0, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 1, 1e-9);
 
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell_c);
@@ -395,8 +395,8 @@ TEST(bb_polygon_repetition) {
     Cell* cell_d = new_cell("D");
     cell_d->reference_array.append(ref);
     cell_d->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -2, -4, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 3, 1e-9);
+    EXPECT_VEC2_NEAR(min, -2, -4, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 3, 1e-9);
 
     ref->rotation = 0.25 * M_PI;
     Vec2 a = cplx_mul(Vec2{-2, 1}, cplx_from_angle(0.25 * M_PI));
@@ -404,14 +404,14 @@ TEST(bb_polygon_repetition) {
     Vec2 c = cplx_mul(Vec2{4, 0}, cplx_from_angle(0.25 * M_PI));
     Vec2 d = cplx_mul(Vec2{4, 1}, cplx_from_angle(0.25 * M_PI));
     cell_d->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, a.x, b.y - 4, 1e-9);
-    CHECK_VEC2_CLOSE(max, c.x, d.y + 2, 1e-9);
+    EXPECT_VEC2_NEAR(min, a.x, b.y - 4, 1e-9);
+    EXPECT_VEC2_NEAR(max, c.x, d.y + 2, 1e-9);
 
     free_cell(cell_d);
     free_cell(cell_c);
 }
 
-TEST(bb_flexpath_repetition) {
+TEST(Cell, bb_flexpath_repetition) {
     FlexPath* path = new_flexpath(Vec2{0.5, 0}, 1, 1, 0, 1e-2, tag(0, 0));
     path->segment(Vec2{0.5, 1}, NULL, NULL, false);
     path->repetition.type = RepetitionType::ExplicitX;
@@ -421,8 +421,8 @@ TEST(bb_flexpath_repetition) {
     cell_e->flexpath_array.append(path);
     Vec2 min, max;
     cell_e->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -2, 0, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 1, 1e-9);
+    EXPECT_VEC2_NEAR(min, -2, 0, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 1, 1e-9);
 
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell_e);
@@ -432,8 +432,8 @@ TEST(bb_flexpath_repetition) {
     Cell* cell_f = new_cell("F");
     cell_f->reference_array.append(ref);
     cell_f->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -2, -4, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 3, 1e-9);
+    EXPECT_VEC2_NEAR(min, -2, -4, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 3, 1e-9);
 
     ref->rotation = 0.25 * M_PI;
     Vec2 a = cplx_mul(Vec2{-2, 1}, cplx_from_angle(0.25 * M_PI));
@@ -441,14 +441,14 @@ TEST(bb_flexpath_repetition) {
     Vec2 c = cplx_mul(Vec2{4, 0}, cplx_from_angle(0.25 * M_PI));
     Vec2 d = cplx_mul(Vec2{4, 1}, cplx_from_angle(0.25 * M_PI));
     cell_f->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, a.x, b.y - 4, 1e-9);
-    CHECK_VEC2_CLOSE(max, c.x, d.y + 2, 1e-9);
+    EXPECT_VEC2_NEAR(min, a.x, b.y - 4, 1e-9);
+    EXPECT_VEC2_NEAR(max, c.x, d.y + 2, 1e-9);
 
     free_cell(cell_f);
     free_cell(cell_e);
 }
 
-TEST(bb_robustpath_repetition) {
+TEST(Cell, bb_robustpath_repetition) {
     RobustPath* path = new_robustpath(Vec2{0, 0.5}, 1, 1, 0, 1e-2, 1000, tag(0, 0));
     path->segment(Vec2{1, 0.5}, NULL, NULL, false);
     path->repetition.type = RepetitionType::ExplicitX;
@@ -458,8 +458,8 @@ TEST(bb_robustpath_repetition) {
     cell_g->robustpath_array.append(path);
     Vec2 min, max;
     cell_g->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -2, 0, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 1, 1e-9);
+    EXPECT_VEC2_NEAR(min, -2, 0, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 1, 1e-9);
 
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell_g);
@@ -469,8 +469,8 @@ TEST(bb_robustpath_repetition) {
     Cell* cell_h = new_cell("H");
     cell_h->reference_array.append(ref);
     cell_h->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, -2, -4, 1e-9);
-    CHECK_VEC2_CLOSE(max, 4, 3, 1e-9);
+    EXPECT_VEC2_NEAR(min, -2, -4, 1e-9);
+    EXPECT_VEC2_NEAR(max, 4, 3, 1e-9);
 
     ref->rotation = 0.25 * M_PI;
     Vec2 a = cplx_mul(Vec2{-2, 1}, cplx_from_angle(0.25 * M_PI));
@@ -478,56 +478,56 @@ TEST(bb_robustpath_repetition) {
     Vec2 c = cplx_mul(Vec2{4, 0}, cplx_from_angle(0.25 * M_PI));
     Vec2 d = cplx_mul(Vec2{4, 1}, cplx_from_angle(0.25 * M_PI));
     cell_h->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, a.x, b.y - 4, 1e-9);
-    CHECK_VEC2_CLOSE(max, c.x, d.y + 2, 1e-9);
+    EXPECT_VEC2_NEAR(min, a.x, b.y - 4, 1e-9);
+    EXPECT_VEC2_NEAR(max, c.x, d.y + 2, 1e-9);
 
     free_cell(cell_h);
     free_cell(cell_g);
 }
 
-TEST(get_polygons_depth) {
+TEST(Cell, get_polygons_depth) {
     Tree tree = make_tree();
 
     Array<Polygon*> polygons = {};
     tree.c3->get_polygons(true, false, -1, false, 0, polygons);
-    CHECK_EQ(polygons.count, (uint64_t)12);
+    EXPECT_EQ(polygons.count, (uint64_t)12);
     free_polygon_array(polygons);
 
     tree.c3->get_polygons(true, false, 0, false, 0, polygons);
-    CHECK_EQ(polygons.count, (uint64_t)0);
+    EXPECT_EQ(polygons.count, (uint64_t)0);
     free_polygon_array(polygons);
 
     tree.c3->get_polygons(true, false, 1, false, 0, polygons);
-    CHECK_EQ(polygons.count, (uint64_t)6);
+    EXPECT_EQ(polygons.count, (uint64_t)6);
     free_polygon_array(polygons);
 
     free_tree(tree);
 }
 
-TEST(get_polygons_filter) {
+TEST(Cell, get_polygons_filter) {
     Tree tree = make_tree();
     Array<Polygon*> polygons = {};
 
     tree.c3->get_polygons(true, false, -1, true, tag(0, 0), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)6);
+    EXPECT_EQ(polygons.count, (uint64_t)6);
     free_polygon_array(polygons);
 
     tree.c3->get_polygons(true, false, -1, true, tag(1, 1), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)6);
+    EXPECT_EQ(polygons.count, (uint64_t)6);
     free_polygon_array(polygons);
 
     tree.c3->get_polygons(true, false, -1, true, tag(0, 1), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)0);
+    EXPECT_EQ(polygons.count, (uint64_t)0);
     free_polygon_array(polygons);
 
     tree.c3->get_polygons(true, false, -1, true, tag(1, 0), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)0);
+    EXPECT_EQ(polygons.count, (uint64_t)0);
     free_polygon_array(polygons);
 
     free_tree(tree);
 }
 
-TEST(get_paths) {
+TEST(Cell, get_paths) {
     Tree tree = make_tree();
 
     const double widths[] = {0.1, 0.1};
@@ -544,49 +544,47 @@ TEST(get_paths) {
     Array<RobustPath*> robustpaths = {};
     tree.c3->get_flexpaths(true, -1, false, 0, flexpaths);
     tree.c3->get_robustpaths(true, -1, false, 0, robustpaths);
-    CHECK_EQ(flexpaths.count + robustpaths.count, (uint64_t)12);
-    for (uint64_t i = 0; i < flexpaths.count; i++) CHECK_EQ(flexpaths[i]->num_elements, 2);
-    for (uint64_t i = 0; i < robustpaths.count; i++) CHECK_EQ(robustpaths[i]->num_elements, 2);
+    EXPECT_EQ(flexpaths.count + robustpaths.count, (uint64_t)12);
+    for (uint64_t i = 0; i < flexpaths.count; i++) EXPECT_EQ(flexpaths[i]->num_elements, 2);
+    for (uint64_t i = 0; i < robustpaths.count; i++) EXPECT_EQ(robustpaths[i]->num_elements, 2);
     free_flexpath_array(flexpaths);
     free_robustpath_array(robustpaths);
 
     tree.c3->get_flexpaths(true, 1, false, 0, flexpaths);
     tree.c3->get_robustpaths(true, 1, false, 0, robustpaths);
-    CHECK_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
+    EXPECT_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
     free_flexpath_array(flexpaths);
     free_robustpath_array(robustpaths);
 
     tree.c3->get_flexpaths(true, 1, true, tag(1, 3), flexpaths);
     tree.c3->get_robustpaths(true, 1, true, tag(1, 3), robustpaths);
-    CHECK_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
-    for (uint64_t i = 0; i < robustpaths.count; i++) CHECK_EQ(robustpaths[i]->num_elements, 1);
+    EXPECT_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
+    for (uint64_t i = 0; i < robustpaths.count; i++) EXPECT_EQ(robustpaths[i]->num_elements, 1);
     free_flexpath_array(flexpaths);
     free_robustpath_array(robustpaths);
 
     free_tree(tree);
 }
 
-TEST(get_labels) {
+TEST(Cell, get_labels) {
     Tree tree = make_tree();
     Array<Label*> labels = {};
 
     tree.c3->get_labels(true, -1, false, 0, labels);
-    CHECK_EQ(labels.count, (uint64_t)12);
+    EXPECT_EQ(labels.count, (uint64_t)12);
     free_label_array(labels);
 
     tree.c3->get_labels(true, 1, false, 0, labels);
-    CHECK_EQ(labels.count, (uint64_t)6);
+    EXPECT_EQ(labels.count, (uint64_t)6);
     free_label_array(labels);
 
     tree.c3->get_labels(true, 1, true, tag(11, 0), labels);
-    CHECK_EQ(labels.count, (uint64_t)0);
+    EXPECT_EQ(labels.count, (uint64_t)0);
     free_label_array(labels);
 
     tree.c3->get_labels(true, 2, true, tag(11, 0), labels);
-    CHECK_EQ(labels.count, (uint64_t)6);
+    EXPECT_EQ(labels.count, (uint64_t)6);
     free_label_array(labels);
 
     free_tree(tree);
 }
-
-TEST_MAIN("cell")

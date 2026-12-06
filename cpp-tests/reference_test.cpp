@@ -29,17 +29,16 @@ namespace {
 void check_string(const PropertyValue* value, const char* expected, uint64_t count,
                   const char* file, int line) {
     if (value == NULL) {
-        testfw::fail(file, line, "expected a property value, got NULL");
+        ADD_FAILURE_AT(file, line) << "expected a property value, got NULL";
         return;
     }
     if (value->type != PropertyType::String || value->count != count ||
         memcmp(value->bytes, expected, count) != 0) {
-        testfw::fail(file, line,
-                     std::string("string value mismatch, expected \"") + expected + "\"");
+        ADD_FAILURE_AT(file, line) << "string value mismatch, expected \"" << expected << "\"";
     }
 }
 
-#define CHECK_STRING(value, expected, count) \
+#define EXPECT_STRING(value, expected, count) \
     check_string((value), (expected), (count), __FILE__, __LINE__)
 
 struct Tree {
@@ -99,7 +98,7 @@ void free_tree(Tree& tree) {
 
 }  // namespace
 
-TEST(noreference) {
+TEST(Reference, noreference) {
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init("ca_noreference");
     ref->origin = Vec2{1, -1};
@@ -107,38 +106,38 @@ TEST(noreference) {
     ref->magnification = 2.1;
     ref->x_reflection = true;
 
-    CHECK(ref->type == ReferenceType::Name);
-    CHECK_STR_EQ(ref->name, "ca_noreference");
+    EXPECT_TRUE(ref->type == ReferenceType::Name);
+    EXPECT_STREQ(ref->name, "ca_noreference");
     Vec2 min, max;
     ref->bounding_box(min, max);
-    CHECK(min.x > max.x);
-    CHECK_VEC2(ref->origin, 1, -1);
-    CHECK_CLOSE(ref->rotation, 0.5 * M_PI, 1e-15);
-    CHECK_CLOSE(ref->magnification, 2.1, 1e-15);
-    CHECK(ref->x_reflection);
+    EXPECT_TRUE(min.x > max.x);
+    EXPECT_VEC2(ref->origin, 1, -1);
+    EXPECT_NEAR(ref->rotation, 0.5 * M_PI, 1e-15);
+    EXPECT_NEAR(ref->magnification, 2.1, 1e-15);
+    EXPECT_TRUE(ref->x_reflection);
 
     ref->clear();
     free_allocation(ref);
 }
 
-TEST(x_reflection) {
+TEST(Reference, x_reflection) {
     Cell* cell = new_cell("test");
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell);
-    CHECK(!ref->x_reflection);
+    EXPECT_TRUE(!ref->x_reflection);
 
     ref->x_reflection = true;
-    CHECK(ref->x_reflection);
+    EXPECT_TRUE(ref->x_reflection);
 
     ref->x_reflection = false;
-    CHECK(!ref->x_reflection);
+    EXPECT_TRUE(!ref->x_reflection);
 
     ref->clear();
     free_allocation(ref);
     free_cell(cell);
 }
 
-TEST(empty) {
+TEST(Reference, empty) {
     Cell* cell = new_cell("ca_empty");
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell);
@@ -151,18 +150,18 @@ TEST(empty) {
     ref->repetition.rows = 3;
     ref->repetition.spacing = Vec2{3, 2};
 
-    CHECK(ref->type == ReferenceType::Cell);
-    CHECK(ref->cell == cell);
+    EXPECT_TRUE(ref->type == ReferenceType::Cell);
+    EXPECT_TRUE(ref->cell == cell);
     Vec2 min, max;
     ref->bounding_box(min, max);
-    CHECK(min.x > max.x);
+    EXPECT_TRUE(min.x > max.x);
 
     ref->clear();
     free_allocation(ref);
     free_cell(cell);
 }
 
-TEST(notempty) {
+TEST(Reference, notempty) {
     Cell* cell = new_cell("ca_notempty");
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell);
@@ -182,8 +181,8 @@ TEST(notempty) {
 
     Vec2 min, max;
     ref->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, 0, 0, 1e-9);
-    CHECK_VEC2_CLOSE(max, 8, 5, 1e-9);
+    EXPECT_VEC2_NEAR(min, 0, 0, 1e-9);
+    EXPECT_VEC2_NEAR(max, 8, 5, 1e-9);
 
     Cell* tmp = new_cell("TMP");
     tmp->reference_array.append(ref);
@@ -196,18 +195,18 @@ TEST(notempty) {
     Array<Polygon*> expected = {};
     expected.append(&r1);
     expected.append(&r2);
-    CHECK_SAME_SHAPE(tmp->polygon_array, expected);
+    EXPECT_SAME_SHAPE(tmp->polygon_array, expected);
     expected.clear();
     r1.clear();
     r2.clear();
 
-    CHECK_STR_EQ(cell->name, "ca_notempty");
+    EXPECT_STREQ(cell->name, "ca_notempty");
 
     free_cell(tmp);
     free_cell(cell);
 }
 
-TEST(label_bounding_box) {
+TEST(Reference, label_bounding_box) {
     Cell* cell = new_cell("CELL");
     Label* label = (Label*)allocate_clear(sizeof(Label));
     label->init("Label");
@@ -216,30 +215,30 @@ TEST(label_bounding_box) {
 
     Vec2 min, max;
     cell->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, 2, 3, 1e-12);
-    CHECK_VEC2_CLOSE(max, 2, 3, 1e-12);
+    EXPECT_VEC2_NEAR(min, 2, 3, 1e-12);
+    EXPECT_VEC2_NEAR(max, 2, 3, 1e-12);
 
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell);
     ref->origin = Vec2{-1, 1};
     ref->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, 1, 4, 1e-12);
-    CHECK_VEC2_CLOSE(max, 1, 4, 1e-12);
+    EXPECT_VEC2_NEAR(min, 1, 4, 1e-12);
+    EXPECT_VEC2_NEAR(max, 1, 4, 1e-12);
 
     const double angle = 0.25 * M_PI;
     const double x = ref->origin.x + label->origin.x * cos(angle) - label->origin.y * sin(angle);
     const double y = ref->origin.y + label->origin.x * sin(angle) + label->origin.y * cos(angle);
     ref->rotation = angle;
     ref->bounding_box(min, max);
-    CHECK_VEC2_CLOSE(min, x, y, 1e-12);
-    CHECK_VEC2_CLOSE(max, x, y, 1e-12);
+    EXPECT_VEC2_NEAR(min, x, y, 1e-12);
+    EXPECT_VEC2_NEAR(max, x, y, 1e-12);
 
     ref->clear();
     free_allocation(ref);
     free_cell(cell);
 }
 
-TEST(copy_with_cell) {
+TEST(Reference, copy_with_cell) {
     Cell* cell = new_cell("CELL");
     Reference* ref = (Reference*)allocate_clear(sizeof(Reference));
     ref->init(cell);
@@ -248,8 +247,8 @@ TEST(copy_with_cell) {
     ref_copy->copy_from(*ref);
     set_gds_property(ref_copy->properties, 101, "test", 4);
 
-    CHECK_STRING(get_gds_property(ref_copy->properties, 101), "test", 4);
-    CHECK_STR_EQ(ref_copy->cell->name, "CELL");
+    EXPECT_STRING(get_gds_property(ref_copy->properties, 101), "test", 4);
+    EXPECT_STREQ(ref_copy->cell->name, "CELL");
 
     ref_copy->clear();
     free_allocation(ref_copy);
@@ -258,7 +257,7 @@ TEST(copy_with_cell) {
     free_cell(cell);
 }
 
-TEST(copy_with_rawcell) {
+TEST(Reference, copy_with_rawcell) {
     RawCell* rawcell = (RawCell*)allocate_clear(sizeof(RawCell));
     rawcell->name = copy_string("CELL", NULL);
 
@@ -269,8 +268,8 @@ TEST(copy_with_rawcell) {
     ref_copy->copy_from(*ref);
     set_gds_property(ref_copy->properties, 101, "test", 4);
 
-    CHECK_STRING(get_gds_property(ref_copy->properties, 101), "test", 4);
-    CHECK_STR_EQ(ref_copy->rawcell->name, "CELL");
+    EXPECT_STRING(get_gds_property(ref_copy->properties, 101), "test", 4);
+    EXPECT_STREQ(ref_copy->rawcell->name, "CELL");
 
     ref_copy->clear();
     free_allocation(ref_copy);
@@ -280,7 +279,7 @@ TEST(copy_with_rawcell) {
     free_allocation(rawcell);
 }
 
-TEST(gds_array) {
+TEST(Reference, gds_array) {
     Library library = {};
     library.init("Library", 1e-6, 1e-9);
     Cell* ref_cell = new_cell(library, "Base");
@@ -340,84 +339,84 @@ TEST(gds_array) {
     }
 
     const std::string filename = temp_path(".gds");
-    CHECK(library.write_gds(filename.c_str(), 0, NULL) == ErrorCode::NoError);
+    EXPECT_TRUE(library.write_gds(filename.c_str(), 0, NULL) == ErrorCode::NoError);
 
     Library read_back = read_gds(filename.c_str());
-    CHECK(read_back.cell_array.count == library.cell_array.count);
+    EXPECT_TRUE(read_back.cell_array.count == library.cell_array.count);
 
     uint64_t checked = 0;
     for (uint64_t i = 0; i < read_back.cell_array.count; i++) {
         Cell* cell = read_back.cell_array[i];
         if (cell->reference_array.count == 0) continue;
-        CHECK_EQ(cell->reference_array.count, (uint64_t)1);
-        CHECK(cell->reference_array[0]->repetition.get_count() > 1);
+        EXPECT_EQ(cell->reference_array.count, (uint64_t)1);
+        EXPECT_TRUE(cell->reference_array[0]->repetition.get_count() > 1);
 
         Cell* original = library.get_cell(cell->name);
-        CHECK(original != NULL);
+        EXPECT_TRUE(original != NULL);
         if (original == NULL) continue;
 
         Array<Polygon*> polygons1 = {};
         Array<Polygon*> polygons2 = {};
         original->get_polygons(true, true, -1, false, 0, polygons1);
         cell->get_polygons(true, true, -1, false, 0, polygons2);
-        CHECK_EQ(polygons1.count, polygons2.count);
-        CHECK_SAME_SHAPE(polygons1, polygons2);
+        EXPECT_EQ(polygons1.count, polygons2.count);
+        EXPECT_SAME_SHAPE(polygons1, polygons2);
         free_polygon_array(polygons1);
         free_polygon_array(polygons2);
         checked++;
     }
-    CHECK(checked > 0);
+    EXPECT_TRUE(checked > 0);
 
     remove_file(filename);
     read_back.free_all();
     library.free_all();
 }
 
-TEST(get_polygons_depth) {
+TEST(Reference, get_polygons_depth) {
     Tree tree = make_tree();
     Reference* ref = tree.c3->reference_array[0];
     Array<Polygon*> polygons = {};
 
     ref->get_polygons(true, true, -1, false, 0, polygons);
-    CHECK_EQ(polygons.count, (uint64_t)12);
+    EXPECT_EQ(polygons.count, (uint64_t)12);
     free_polygon_array(polygons);
 
     ref->get_polygons(true, true, 0, false, 0, polygons);
-    CHECK_EQ(polygons.count, (uint64_t)6);
+    EXPECT_EQ(polygons.count, (uint64_t)6);
     free_polygon_array(polygons);
 
     ref->get_polygons(true, true, 1, false, 0, polygons);
-    CHECK_EQ(polygons.count, (uint64_t)12);
+    EXPECT_EQ(polygons.count, (uint64_t)12);
     free_polygon_array(polygons);
 
     free_tree(tree);
 }
 
-TEST(get_polygons_filter) {
+TEST(Reference, get_polygons_filter) {
     Tree tree = make_tree();
     Reference* ref = tree.c3->reference_array[0];
     Array<Polygon*> polygons = {};
 
     ref->get_polygons(true, true, -1, true, tag(0, 0), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)6);
+    EXPECT_EQ(polygons.count, (uint64_t)6);
     free_polygon_array(polygons);
 
     ref->get_polygons(true, true, -1, true, tag(1, 1), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)6);
+    EXPECT_EQ(polygons.count, (uint64_t)6);
     free_polygon_array(polygons);
 
     ref->get_polygons(true, true, -1, true, tag(0, 1), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)0);
+    EXPECT_EQ(polygons.count, (uint64_t)0);
     free_polygon_array(polygons);
 
     ref->get_polygons(true, true, -1, true, tag(1, 0), polygons);
-    CHECK_EQ(polygons.count, (uint64_t)0);
+    EXPECT_EQ(polygons.count, (uint64_t)0);
     free_polygon_array(polygons);
 
     free_tree(tree);
 }
 
-TEST(get_paths) {
+TEST(Reference, get_paths) {
     Tree tree = make_tree();
     Reference* ref = tree.c3->reference_array[0];
 
@@ -435,50 +434,48 @@ TEST(get_paths) {
     Array<RobustPath*> robustpaths = {};
     ref->get_flexpaths(true, -1, false, 0, flexpaths);
     ref->get_robustpaths(true, -1, false, 0, robustpaths);
-    CHECK_EQ(flexpaths.count + robustpaths.count, (uint64_t)12);
-    for (uint64_t i = 0; i < flexpaths.count; i++) CHECK_EQ(flexpaths[i]->num_elements, 2);
-    for (uint64_t i = 0; i < robustpaths.count; i++) CHECK_EQ(robustpaths[i]->num_elements, 2);
+    EXPECT_EQ(flexpaths.count + robustpaths.count, (uint64_t)12);
+    for (uint64_t i = 0; i < flexpaths.count; i++) EXPECT_EQ(flexpaths[i]->num_elements, 2);
+    for (uint64_t i = 0; i < robustpaths.count; i++) EXPECT_EQ(robustpaths[i]->num_elements, 2);
     free_flexpath_array(flexpaths);
     free_robustpath_array(robustpaths);
 
     ref->get_flexpaths(true, 0, false, 0, flexpaths);
     ref->get_robustpaths(true, 0, false, 0, robustpaths);
-    CHECK_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
+    EXPECT_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
     free_flexpath_array(flexpaths);
     free_robustpath_array(robustpaths);
 
     ref->get_flexpaths(true, 0, true, tag(1, 3), flexpaths);
     ref->get_robustpaths(true, 0, true, tag(1, 3), robustpaths);
-    CHECK_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
-    for (uint64_t i = 0; i < robustpaths.count; i++) CHECK_EQ(robustpaths[i]->num_elements, 1);
+    EXPECT_EQ(flexpaths.count + robustpaths.count, (uint64_t)6);
+    for (uint64_t i = 0; i < robustpaths.count; i++) EXPECT_EQ(robustpaths[i]->num_elements, 1);
     free_flexpath_array(flexpaths);
     free_robustpath_array(robustpaths);
 
     free_tree(tree);
 }
 
-TEST(get_labels) {
+TEST(Reference, get_labels) {
     Tree tree = make_tree();
     Reference* ref = tree.c3->reference_array[0];
     Array<Label*> labels = {};
 
     ref->get_labels(true, -1, false, 0, labels);
-    CHECK_EQ(labels.count, (uint64_t)12);
+    EXPECT_EQ(labels.count, (uint64_t)12);
     free_label_array(labels);
 
     ref->get_labels(true, 0, false, 0, labels);
-    CHECK_EQ(labels.count, (uint64_t)6);
+    EXPECT_EQ(labels.count, (uint64_t)6);
     free_label_array(labels);
 
     ref->get_labels(true, 0, true, tag(11, 0), labels);
-    CHECK_EQ(labels.count, (uint64_t)0);
+    EXPECT_EQ(labels.count, (uint64_t)0);
     free_label_array(labels);
 
     ref->get_labels(true, 1, true, tag(11, 0), labels);
-    CHECK_EQ(labels.count, (uint64_t)6);
+    EXPECT_EQ(labels.count, (uint64_t)6);
     free_label_array(labels);
 
     free_tree(tree);
 }
-
-TEST_MAIN("reference")
