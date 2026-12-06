@@ -40,7 +40,7 @@ add_subdirectory(external)
 add_subdirectory(src)
 
 if(GDSTK_BUILD_CPP_TESTS AND BUILD_TESTING)
-    add_subdirectory(cpp-tests)
+    add_subdirectory(src/cpp-tests)
 endif()
 
 if(GDSTK_BUILD_EXAMPLES)
