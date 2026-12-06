@@ -40,24 +40,24 @@ set(HEADER_LIST
     "${gdstk_SOURCE_DIR}/include/gdstk/vec.hpp")
 
 set(SOURCE_LIST
-    cell.cpp
-    clipper_tools.cpp
-    curve.cpp
-    flexpath.cpp
-    gdsii.cpp
-    label.cpp
-    layername.cpp
-    library.cpp
-    oasis.cpp
-    polygon.cpp
-    property.cpp
-    raithdata.cpp
-    rawcell.cpp
-    reference.cpp
-    repetition.cpp
-    robustpath.cpp
-    style.cpp
-    utils.cpp)
+    element/label.cpp
+    element/rawcell.cpp
+    element/reference.cpp
+    element/repetition.cpp
+    geometry/clipper_tools.cpp
+    geometry/curve.cpp
+    geometry/polygon.cpp
+    hierarchy/cell.cpp
+    hierarchy/library.cpp
+    io/gdsii.cpp
+    io/layername.cpp
+    io/oasis.cpp
+    io/raithdata.cpp
+    io/style.cpp
+    path/flexpath.cpp
+    path/robustpath.cpp
+    util/property.cpp
+    util/utils.cpp)
 
 # --- Library target ---
 
@@ -96,7 +96,7 @@ target_link_libraries(gdstk
     PUBLIC
         ZLIB::ZLIB)
 
-# Qhull is only used internally (src/utils.cpp) — no Qhull headers are exposed
+# Qhull is only used internally (src/util/utils.cpp) — no Qhull headers are exposed
 # in gdstk's public API. We use BUILD_LOCAL_INTERFACE to link Qhull during the
 # build without it appearing in the exported targets file. GdstkConfig.cmake
 # handles finding Qhull and appending it to gdstk::gdstk's link interface for
